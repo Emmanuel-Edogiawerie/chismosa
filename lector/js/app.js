@@ -618,5 +618,5 @@
   recibe();
   addEventListener('hashchange', recibe);
   if (location.hash === '#ejemplo') { history.replaceState(null, '', location.pathname); verEjemplo(); }
-  for (const a of document.querySelectorAll('[data-portada]')) a.href = location.hostname === 'localhost' ? 'http://localhost:4321/' : 'https://' + location.hostname.replace(/^ver\./, '') + '/';
+  for (const a of document.querySelectorAll('[data-portada]')) a.href = location.hostname === 'localhost' ? 'http://localhost:4321/' : 'https://' + location.hostname.replace(/^ver[.-]/, '') + '/';
 })();

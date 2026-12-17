@@ -13,7 +13,8 @@ Van en direcciones distintas a propósito: si compartieran dirección, el códig
 Con el servidor en marcha: `node analisis.test.js prueba.zip`, `python navegador.test.py <carpeta>` y `python comparar.test.py <carpeta>`.
 
 ## Al publicar
-- Dos sitios en el hosting, uno por carpeta: dominio principal para `portada/`, `ver.dominio` para `lector/`. Los enlaces entre ellos se ajustan solos.
+- Dos proyectos en Cloudflare Pages desde este repo, sin comando de compilación: `chismosa` con la carpeta `portada` y `ver-chismosa` con la carpeta `lector`. Salen en chismosa.pages.dev y ver-chismosa.pages.dev, y los enlaces entre ellos se ajustan solos. Con dominio propio sería `dominio` y `ver.dominio`.
+- No activar Web Analytics de Cloudflare: metería código de fuera.
 - El hosting tiene que aplicar el `_headers` de cada carpeta (Netlify y Cloudflare Pages lo hacen solos).
 - Verificación en dos pasos en el hosting, el dominio y GitHub.
 
