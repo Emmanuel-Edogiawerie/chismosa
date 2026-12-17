@@ -5,7 +5,7 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' blob:; connect-src 'none'; form-action 'none'; base-uri 'none'; require-trusted-types-for 'script'; trusted-types 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="referrer" content="no-referrer">
-<meta name="theme-color" content="#ebebed">
+<meta name="theme-color" content="#ffffff">
 <title>Chismosa: tu año en DMs</title>
 <meta name="description" content="Con quién has hablado más, quién es tu mayor fan y qué amistad se ha enfriado. Se calcula en tu móvil, sin subir nada.">
 <link rel="icon" href="icono.svg" type="image/svg+xml">
@@ -31,13 +31,14 @@
       </div>
     </div>
     <div class="charla">
-      <p class="globo ellos">¿Con quién he hablado más este año?</p>
-      <p class="globo ellos">¿Y quién es mi mayor fan?</p>
-      <h1 class="globo yo">Siéntate, que te cuento.</h1>
-      <p class="recibo"><img src="polilla.svg" alt="" width="24" height="24">Visto</p>
+      <div class="perfil"><span class="avatar aro"><img src="polilla.svg" alt="" width="24" height="24"></span><span><strong>chismosa</strong><span>Activa ahora</span></span></div>
+      <p class="globo mio">¿Con quién he hablado más este año?</p>
+      <p class="globo mio">¿Y quién es mi mayor fan?</p>
+      <p class="recibo">Visto</p>
+      <div class="suya"><span class="avatar"><img src="polilla.svg" alt="" width="24" height="24"></span><h1 class="globo yo"><b>Siéntate, que te cuento.</b></h1></div>
       <p class="intro">Tu año en DMs, sacado de tus propios datos. Se calcula en tu móvil y no se sube a ningún sitio.</p>
       <div class="botones">
-        <a class="boton" href="#hacer">Hacer el mío</a>
+        <a class="boton fuerte" href="#hacer">Hacer el mío</a>
         <button class="boton suave" type="button" id="verDemo">Ver un ejemplo</button>
       </div>
     </div>
@@ -93,7 +94,7 @@
   <div class="marco">
     <div class="barras" id="barras" aria-hidden="true"></div>
     <div class="mandos">
-      <span id="etiqueta"></span>
+      <span class="avatar"><img src="polilla.svg" alt="" width="24" height="24"></span><span class="nombre"><strong>chismosa</strong><span id="etiqueta"></span></span>
       <button type="button" id="ocultar" aria-pressed="false">Ocultar nombres</button>
       <button type="button" id="cerrar">Cerrar</button>
     </div>

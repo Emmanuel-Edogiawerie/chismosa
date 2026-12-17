@@ -43,7 +43,7 @@ with sync_playwright() as p:
             g.wait_for_timeout(900); textos.append(g.inner_text('#escena').replace('\n', ' | '))
             if i < g.locator('#barras i').count() - 1: g.click('#sigue')
         print('\n'.join('   ' + t for t in textos)) if nombre == 'pc' else None
-        print(nombre, 'peticiones con el ZIP abierto y sin red:', len(red) - antes, '| img inyectadas:', g.locator('img').count())
+        print(nombre, 'peticiones con el ZIP abierto y sin red:', len(red) - antes, '| img inyectadas:', g.locator('img:not([src="polilla.svg"])').count())
         g.click('#cerrar')
         # guardado: se vuelve a ver sin el ZIP, no contiene mensajes y se puede borrar
         caja = g.evaluate("localStorage.getItem('chismosa.resultado')")

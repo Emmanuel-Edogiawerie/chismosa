@@ -13,7 +13,9 @@
   const plural = (n, a, b) => num(n) + ' ' + (n === 1 ? a : b);
   const rato = (m) => (m === null ? 'sin datos' : m < 1.5 ? '1 minuto' : m < 90 ? num(m) + ' minutos' : m < 2880 ? num(m / 60) + ' horas' : num(m / 1440) + ' días');
   const MES = 'EFMAMJJASOND';
-  const COL = ['#ff390b', '#c3ea3b', '#a58bff', '#3fd0d4', '#ff8fc0', '#ffc933'];
+  // Degradados de story, de arriba abajo
+  const COL = [['#7a2be8', '#cf1d86', '#e0401c'], ['#3a3df0', '#8a2be2', '#d0278f'], ['#e0501a', '#d11d6b', '#7b1fd0'], ['#0a64e0', '#5a3df0', '#b02bd8'], ['#d0217c', '#8e24c9', '#3f2fd8'], ['#8a1fd6', '#d81f6c', '#d8401a']];
+  const fondo = (c) => `linear-gradient(170deg, ${c.join(', ')})`;
 
   // Un nombre viaja marcado, para poder taparlo en cualquier sitio.
   const N = (n) => ({ n: String(n) });
@@ -135,6 +137,7 @@
 
   // La respuesta va en la letra de puntos de OSA. Si no cabe legible, en la letra normal.
   const regla = document.createElement('canvas').getContext('2d');
+  const esEmoji = (s) => !/[\p{L}\p{N}]/u.test(s);
   const enGrande = (s) => s.replace(/•/g, '.');
   // Ancho de la línea más larga, para que el globo se ciña al texto.
   function masAncha(s, max) {
@@ -146,7 +149,7 @@
   }
   function talla(s, ancho) {
     const l = letras(s).length;
-    if (!/[\p{L}\p{N}]/u.test(s)) return { px: ancho * 0.3, puntos: true };
+    if (esEmoji(s)) return { px: ancho * 0.3, puntos: true };
     regla.font = '100px Puntos';
     const w = Math.max(...s.split(/\s+/).map((p) => regla.measureText(p).width)) / 100;
     const px = Math.min(ancho * (l <= 7 ? 0.24 : l <= 16 ? 0.155 : 0.112), (ancho * 0.98) / w);
@@ -154,27 +157,28 @@
   }
   const frase = (c, oculto) => { const s = dice(c.t || '', oculto); return c.may ? s.charAt(0).toUpperCase() + s.slice(1) : s; };
 
+  const foto = () => { const i = el('img'); i.src = 'polilla.svg'; i.alt = ''; return el('span', 'avatar', i); };
   function pinta(c, oculto, ancho) {
-    const a = enGrande(dice(c.a, oculto)), e = el('div', 'carta'), t = talla(a, ancho - 44);
-    const g = el('p', 'globo yo' + (t.puntos ? '' : ' letra'), a), pol = el('img');
+    const a = enGrande(dice(c.a, oculto)), hueco = ancho - 86, t = talla(a, hueco), e = el('div', 'carta');
+    // El degradado dejaría los emojis en silueta: solo se aplica a las letras.
+    const g = el('p', 'globo yo' + (t.puntos ? '' : ' letra'), esEmoji(a) ? a : el('b', '', a));
     g.style.fontSize = t.px + 'px';
-    if (t.puntos) g.style.maxWidth = Math.ceil(masAncha(a, (ancho - 44) / t.px) * t.px) + 46 + 'px';
-    pol.src = 'polilla.svg'; pol.alt = '';
-    e.append(el('p', 'globo ellos', c.q), g, el('p', 'recibo luego', pol, 'Visto'));
-    if (c.ap) e.append(el('p', 'apostaste luego', dice(c.ap, oculto)));
+    if (t.puntos) g.style.maxWidth = Math.ceil(masAncha(a, hueco / t.px) * t.px) + 46 + 'px';
+    e.append(el('p', 'globo mio', c.q), el('p', 'recibo', 'Visto'), el('div', 'suya', foto(), g));
+    if (c.ap) e.append(el('p', 'globo dice luego', dice(c.ap, oculto)));
     if (c.filas) {
       const max = Math.max(...c.filas.map((f) => f[1]), 1);
-      e.append(el('div', 'filas luego', ...c.filas.map(([n, v]) => {
+      e.append(el('div', 'pegatina filas luego', ...c.filas.map(([n, v]) => {
         const b = el('i'); b.style.width = (v / max) * 100 + '%';
-        return el('div', 'fila', el('div', '', el('span', '', dice(n, oculto)), el('span', '', num(v))), b);
+        return el('div', 'fila', el('div', '', el('span', '', dice(n, oculto)), el('span', '', num(v))), el('u', '', b));
       })));
     }
     if (c.meses) {
       const max = Math.max(...c.meses, 1);
-      e.append(el('div', 'meses luego', ...c.meses.map((v, i) => { const b = el('i'); b.style.height = (v / max) * 82 + '%'; return el('div', '', b, MES[i]); })));
+      e.append(el('div', 'pegatina meses luego', ...c.meses.map((v, i) => { const b = el('i'); b.style.height = (v / max) * 80 + '%'; return el('div', '', b, MES[i]); })));
     }
-    if (c.resumen) e.append(el('div', 'filas luego', ...c.resumen.map(([k, v]) => el('div', 'fila', el('div', '', el('span', '', k), el('span', '', dice(v, oculto)))))));
-    if (c.t) e.append(el('p', 'texto luego', frase(c, oculto)));
+    if (c.resumen) e.append(el('div', 'pegatina filas luego', ...c.resumen.map(([k, v]) => el('div', 'fila', el('div', '', el('span', '', k), el('span', '', dice(v, oculto)))))));
+    if (c.t) e.append(el('p', 'globo dice luego', frase(c, oculto)));
     return e;
   }
 
@@ -182,7 +186,7 @@
   const V = { cartas: [], i: 0, oculto: false, tic: 0, foco: null };
   function muestra(animar) {
     const c = V.cartas[V.i], esc = $('escena'), e = pinta(c, V.oculto, esc.clientWidth);
-    document.querySelector('.marco').style.setProperty('--fondo', c.color);
+    document.querySelector('.marco').style.background = fondo(c.color);
     [...$('barras').children].forEach((b, i) => b.classList.toggle('ya', i <= V.i));
     $('atras').disabled = V.i === 0;
     $('sigue').textContent = V.i === V.cartas.length - 1 ? 'Terminar' : 'Siguiente';
@@ -196,10 +200,10 @@
     esc.replaceChildren(e);
     esc.scrollTop = 0;
     if (!animar || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    const g = e.querySelector('.yo'), txt = g.textContent;
+    const g = e.querySelector('.yo'), txt = [...g.childNodes];
     g.replaceChildren(el('span', 'puntos', el('i'), el('i'), el('i')));
     e.classList.add('escribiendo');
-    V.tic = setTimeout(() => { g.textContent = txt; e.classList.remove('escribiendo'); e.classList.add('entra'); }, 750);
+    V.tic = setTimeout(() => { g.replaceChildren(...txt); e.classList.remove('escribiendo'); e.classList.add('entra'); }, 750);
   }
   function abre(lista, etiqueta) {
     V.cartas = lista; V.i = 0; V.oculto = false; V.foco = document.activeElement;
@@ -244,79 +248,82 @@
   const POLILLA = new Image();
   POLILLA.src = 'polilla.svg';
   function dibuja(c, oculto) {
-    const L = $('lienzo'), x = L.getContext('2d'), W = 1080, H = 1920, M = 84, tinta = '#000';
-    const pon = (px, peso, ancho) => { x.font = `${peso} ${ancho || 'normal'} ${px}px Bricolage, sans-serif`; if ('fontStretch' in x) x.fontStretch = ancho || 'normal'; };
+    const L = $('lienzo'), x = L.getContext('2d'), W = 1080, H = 1920, M = 70, ANC = W - M * 2, SANGRIA = 104;
+    const letra = (px, peso, ancho) => { x.font = `${peso} ${ancho || 'normal'} ${px}px Bricolage, sans-serif`; if ('fontStretch' in x) x.fontStretch = ancho || 'normal'; };
+    const grad = (x0, y0, x1, y1, col) => { const g = x.createLinearGradient(x0, y0, x1, y1); col.forEach((k, i) => g.addColorStop(i / (col.length - 1), k)); return g; };
+    const caja = (gx, y, w, h, r, f) => { x.fillStyle = f; x.beginPath(); x.roundRect(gx, y, w, h, r); x.fill(); };
     const parte = (s, max) => {
       const r = []; let l = '';
       for (const w of s.split(' ')) {
         if (l && x.measureText(l + ' ' + w).width > max) { r.push(l); l = ''; }
         l = l ? l + ' ' + w : w;
-        while (x.measureText(l).width > max && letras(l).length > 1) { let k = letras(l), n = k.length; while (n > 1 && x.measureText(k.slice(0, n).join('')).width > max) n--; r.push(k.slice(0, n).join('')); l = k.slice(n).join(''); }
+        while (x.measureText(l).width > max && letras(l).length > 1) { const k = letras(l); let n = k.length; while (n > 1 && x.measureText(k.slice(0, n).join('')).width > max) n--; r.push(k.slice(0, n).join('')); l = k.slice(n).join(''); }
       }
       if (l) r.push(l);
       return r;
     };
-    const globo = (lin, px, alto, lado, y, fondo, col, mx, my, rad) => {
-      const w = Math.max(...lin.map((l) => x.measureText(l).width)) + mx * 2, h = lin.length * alto + my * 2, gx = lado ? W - M - w : M;
-      x.fillStyle = fondo; x.beginPath(); x.roundRect(gx, y, w, h, lado ? [rad, rad, 14, rad] : [rad, rad, rad, 14]); x.fill();
-      x.fillStyle = col; x.textBaseline = 'middle';
-      lin.forEach((l, i) => x.fillText(l, gx + mx, y + my + alto * (i + 0.5) + px * 0.04));
-      return h;
+    const masLarga = (lin) => Math.max(...lin.map((l) => x.measureText(l).width));
+    const escribe = (lin, gx, y, alto, baja) => { x.textBaseline = 'middle'; lin.forEach((l, i) => x.fillText(l, gx, y + alto * (i + 0.5) + baja)); };
+    const avatar = (cx, cy, r) => { x.fillStyle = '#fff'; x.beginPath(); x.arc(cx, cy, r, 0, 7); x.fill(); if (POLILLA.complete && POLILLA.naturalWidth) x.drawImage(POLILLA, cx - r * 0.6, cy - r * 0.6, r * 1.2, r * 1.2); };
+    const globoDice = (s, y) => {
+      letra(44, 500);
+      const lin = parte(s, ANC - SANGRIA - 80), h = lin.length * 58 + 56;
+      caja(M + SANGRIA, y, masLarga(lin) + 80, h, [50, 50, 50, 12], '#fff');
+      x.fillStyle = '#000'; escribe(lin, M + SANGRIA + 40, y + 28, 58, 2);
+      return y + h + 26;
     };
-    const a = enGrande(dice(c.a, oculto));
-    const monta = (real) => {
-      let y = real;
-      pon(50, 600); y += globo(parte(c.q, W - M * 2 - 100), 50, 60, 0, y, '#fff', tinta, 44, 30, 56) + 34;
-      const t = talla(a, W - M * 2 - 124);
-      let px = t.px, lin;
-      for (;;) {
-        if (t.puntos) x.font = px + 'px Puntos, Bricolage, sans-serif'; else pon(px, 800, 'condensed');
-        lin = parte(a, W - M * 2 - 120);
-        if (lin.length <= 4 || px < 60) break;
-        px -= 8;
-      }
-      y += globo(lin, px * (t.puntos ? 1.6 : 1), px * 1.14, 1, y, tinta, c.color, 60, 50, 92) + 26;
-      // Visto, con la polilla
-      pon(38, 600);
-      const vx = W - M - x.measureText('Visto').width;
-      x.fillStyle = tinta; x.textBaseline = 'middle'; x.fillText('Visto', vx, y + 30);
-      x.fillStyle = '#fff'; x.beginPath(); x.arc(vx - 44, y + 28, 29, 0, 7); x.fill();
-      if (POLILLA.complete && POLILLA.naturalWidth) x.drawImage(POLILLA, vx - 62, y + 10, 36, 36);
-      y += 92;
-      x.fillStyle = tinta; x.textBaseline = 'alphabetic';
-      const filas = c.filas || c.resumen;
+    const a = enGrande(dice(c.a, oculto)), filas = c.filas || c.resumen;
+    const monta = (y) => {
+      // Tu pregunta
+      letra(50, 600);
+      const q = parte(c.q, ANC - 150), qw = masLarga(q) + 88, qh = q.length * 60 + 56;
+      caja(W - M - qw, y, qw, qh, [56, 56, 12, 56], '#fff');
+      x.fillStyle = '#000'; escribe(q, W - M - qw + 44, y + 28, 60, 2);
+      y += qh + 34;
+      letra(36, 600); x.fillStyle = '#fff'; x.textAlign = 'right'; x.fillText('Visto', W - M - 8, y); x.textAlign = 'left';
+      y += 44;
+      // Su respuesta
+      const t = talla(a, ANC - SANGRIA - 130), alto = t.px * 1.14;
+      if (t.puntos) x.font = t.px + 'px Puntos, Bricolage, sans-serif'; else letra(t.px, 800, 'condensed');
+      const lin = parte(a, ANC - SANGRIA - 124), aw = masLarga(lin) + 120, ah = lin.length * alto + 100;
+      caja(M + SANGRIA, y, aw, ah, [88, 88, 88, 18], '#000');
+      x.fillStyle = grad(M + SANGRIA + 60, 0, M + SANGRIA + aw - 60, 0, ['#ffd15c', '#ff7a5c', '#ff62b8', '#bb8aff']);
+      escribe(lin, M + SANGRIA + 60, y + 50, alto, t.px * (t.puntos ? 0.1 : 0.04));
+      avatar(M + 42, y + ah - 42, 42);
+      y += ah + 28;
+      // Pegatinas
       if (filas) {
-        const max = c.filas ? Math.max(...c.filas.map((f) => f[1]), 1) : 0;
+        const paso = c.filas ? 104 : 70, h = filas.length * paso + (c.filas ? 60 : 72), max = c.filas ? Math.max(...filas.map((f) => f[1]), 1) : 0, gx = M + 46, gw = ANC - 92;
+        caja(M, y, ANC, h, 50, '#fff');
+        let f = y + 40;
         for (const [n, v] of filas) {
-          pon(44, 600);
-          const der = c.filas ? num(v) : dice(v, oculto);
+          letra(42, 600); x.fillStyle = '#000'; x.textBaseline = 'middle';
+          const der = c.filas ? num(v) : dice(v, oculto), cabe = gw - x.measureText(der).width - 36;
           let izq = dice(n, oculto);
-          const cabe = W - M * 2 - x.measureText(der).width - 40;
-          if (x.measureText(izq).width > cabe) { let k = letras(izq); while (k.length > 1 && x.measureText(k.join('') + '…').width > cabe) k.pop(); izq = k.join('') + '…'; }
-          y += 44; x.textAlign = 'left'; x.fillText(izq, M, y); x.textAlign = 'right'; x.fillText(der, W - M, y); x.textAlign = 'left';
-          y += 18;
-          if (c.filas) { x.beginPath(); x.roundRect(M, y, Math.max(26, (v / max) * (W - M * 2)), 26, [13, 13, 4, 13]); x.fill(); y += 26; }
-          y += 24;
+          if (x.measureText(izq).width > cabe) { const k = letras(izq); while (k.length > 1 && x.measureText(k.join('') + '…').width > cabe) k.pop(); izq = k.join('') + '…'; }
+          x.fillText(izq, gx, f + 26); x.textAlign = 'right'; x.fillText(der, gx + gw, f + 26); x.textAlign = 'left';
+          if (c.filas) { caja(gx, f + 58, gw, 24, 12, '#efeff1'); caja(gx, f + 58, Math.max(24, (v / max) * gw), 24, 12, grad(gx, 0, gx + gw, 0, ['#7b35f0', '#c42a9e'])); }
+          f += paso;
         }
-        y += 14;
+        y += h + 26;
       }
       if (c.meses) {
-        const max = Math.max(...c.meses, 1), n = c.meses.length, w = (W - M * 2 - (n - 1) * 14) / n;
+        const max = Math.max(...c.meses, 1), n = c.meses.length, gw = ANC - 92, w = (gw - (n - 1) * 14) / n;
+        caja(M, y, ANC, 420, 50, '#fff');
         c.meses.forEach((v, i) => {
-          const h = Math.max(8, (v / max) * 270), gx = M + i * (w + 14);
-          x.beginPath(); x.roundRect(gx, y + 270 - h, w, h, Math.min(16, h / 2)); x.fill();
-          pon(34, 600); x.textAlign = 'center'; x.fillText(MES[i], gx + w / 2, y + 318); x.textAlign = 'left';
+          const h = Math.max(10, (v / max) * 270), gx = M + 46 + i * (w + 14);
+          caja(gx, y + 46 + 270 - h, w, h, Math.min(16, h / 2), grad(0, y + 46, 0, y + 316, ['#c42a9e', '#7b35f0']));
+          letra(34, 600); x.fillStyle = '#000'; x.textAlign = 'center'; x.fillText(MES[i], gx + w / 2, y + 356); x.textAlign = 'left';
         });
-        y += 370;
+        y += 446;
       }
-      if (c.t) { pon(46, 500); for (const l of parte(frase(c, oculto), W - M * 2)) { y += 60; x.fillText(l, M, y); } }
-      return y;
+      return c.t ? globoDice(frase(c, oculto), y) : y;
     };
-    x.fillStyle = c.color; x.fillRect(0, 0, W, H);
+    const base = () => { x.fillStyle = grad(W * 0.6, 0, W * 0.4, H, c.color); x.fillRect(0, 0, W, H); };
     const alto = monta(0);
-    x.fillStyle = c.color; x.fillRect(0, 0, W, H);
-    monta(Math.max(190, (H - alto) / 2 - 30));
-    x.font = '52px Puntos, sans-serif'; x.fillStyle = tinta; x.textAlign = 'center'; x.fillText('Chismosa', W / 2, H - 110); x.textAlign = 'left';
+    base();
+    monta(Math.max(200, (H - alto) / 2 - 20));
+    x.font = '54px Puntos, sans-serif'; x.fillStyle = '#fff'; x.textBaseline = 'alphabetic'; x.textAlign = 'center'; x.fillText('Chismosa', W / 2, H - 120); x.textAlign = 'left';
   }
   const redibuja = () => dibuja(V.cartas[V.i], !$('conNombres').checked);
   $('compartir').addEventListener('click', async () => {
@@ -466,5 +473,5 @@
   const demo = () => cartas(EV.analiza(D.ex, D.yo, ANIO, Date.now()), null);
   $('verDemo').addEventListener('click', () => abre(demo(), 'Ejemplo'));
   const fan = demo().find((c) => c.q.includes('fan'));
-  if (fan) document.fonts.load('40px Puntos').then(() => $('muestra').append(pinta(fan, false, 300)), () => {});
+  if (fan) document.fonts.load('40px Puntos').then(() => { $('muestra').style.background = fondo(fan.color); $('muestra').append(pinta(fan, false, 312)); }, () => {});
 })();
