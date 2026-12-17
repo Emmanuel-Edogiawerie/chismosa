@@ -7,6 +7,9 @@
   const h = location.hostname.replace(/^www\./, ''), gratis = h.endsWith('.pages.dev');
   const LECTOR = local ? 'http://localhost:4322/' : 'https://' + (gratis ? 'ver-' : 'ver.') + h + '/';
   for (const a of document.querySelectorAll('[data-lector]')) a.href = LECTOR + a.dataset.lector;
+  // El Wrapped es del año que acaba: en enero todavía se hace el del año anterior.
+  const hoy = new Date(), ANIO = hoy.getMonth() === 0 ? hoy.getFullYear() - 1 : hoy.getFullYear();
+  for (const x of document.querySelectorAll('[data-anio]')) x.textContent = ANIO;
 
   /* ---- Stories de Emms: se abren al tocar la polilla con el aro ---- */
   const IG = 'emmscodes';

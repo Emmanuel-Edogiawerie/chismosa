@@ -328,7 +328,9 @@
     const alto = monta(0);
     base();
     monta(Math.max(200, (H - alto) / 2 - 20));
-    x.font = '54px Puntos, sans-serif'; x.fillStyle = '#fff'; x.textBaseline = 'alphabetic'; x.textAlign = 'center'; x.fillText('Chismosa', W / 2, H - 120); x.textAlign = 'left';
+    x.fillStyle = '#fff'; x.textBaseline = 'alphabetic'; x.textAlign = 'center';
+    x.font = '54px Puntos, sans-serif'; x.fillText('Chismosa', W / 2, H - 150);
+    letra(38, 700); x.fillText('IG Wrapped ' + ANIO, W / 2, H - 92); x.textAlign = 'left';
   }
   const redibuja = () => dibuja(V.cartas[V.i], !$('conNombres').checked);
   $('compartir').addEventListener('click', async () => {
@@ -351,6 +353,7 @@
 
   /* ---- Año y enlace oficial ---- */
   const hoy = new Date(), ANIO = hoy.getMonth() === 0 ? hoy.getFullYear() - 1 : hoy.getFullYear();
+  for (const x of document.querySelectorAll('[data-anio]')) x.textContent = ANIO;
   const enl = new URL($('pedir').href);
   Object.entries({
     source: 'external', account_type: '1', 'sections[0]': 'IG_MESSAGES', format: 'JSON', quality: 'LOW', date_range: 'CUSTOM',
