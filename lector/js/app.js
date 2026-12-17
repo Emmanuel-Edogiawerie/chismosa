@@ -268,6 +268,7 @@
     $('sigue').focus({ preventScroll: true });
   }
   function cierra() {
+    if (V.vuelve) { const u = V.vuelve; V.vuelve = null; if (document.referrer.startsWith(u) && history.length > 1) history.back(); else location.href = u; return; }
     clearTimeout(V.tic);
     V.cartas = [];
     $('escena').replaceChildren();
@@ -696,6 +697,8 @@
   estadoGuardado();
   recibe();
   addEventListener('hashchange', recibe);
-  if (location.hash === '#ejemplo') { history.replaceState(null, '', location.pathname); verEjemplo(); }
-  for (const a of document.querySelectorAll('[data-portada]')) a.href = location.hostname === 'localhost' ? 'http://localhost:4321/' : 'https://' + location.hostname.replace(/^ver[.-]/, '') + '/';
+  const PORTADA = location.hostname === 'localhost' ? 'http://localhost:4321/' : 'https://' + location.hostname.replace(/^ver[.-]/, '') + '/';
+  for (const a of document.querySelectorAll('[data-portada]')) a.href = PORTADA;
+  // Si vienes de la portada a ver el ejemplo, al cerrar vuelves a la portada
+  if (location.hash === '#ejemplo') { history.replaceState(null, '', location.pathname); V.vuelve = PORTADA; verEjemplo(); }
 })();
