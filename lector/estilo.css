@@ -295,6 +295,11 @@ fieldset { border: 0; padding: 0; min-width: 0; display: flex; flex-wrap: wrap; 
 .es-fin .wrap-datos { row-gap: 0.45rem; padding-top: 0.55rem; }
 .es-fin .wrap-datos b { font-size: 1.3rem; }
 .yo { font-variant-numeric: tabular-nums; }
+.recuerda { background: var(--gris); border-radius: 1.2rem; padding: 0.9rem 1rem 1rem; display: grid; gap: 0.6rem; }
+.recuerda p { margin: 0; }
+.recuerda .botones, #estadoApuesta .botones { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.recuerda .suave { background: var(--nube); }
+#estadoApuesta .botones { margin-top: 0.6rem; }
 @media (prefers-reduced-motion: reduce) { *, *::before { animation: none !important; transition: none !important; scroll-behavior: auto !important; } }
 @media (max-width: 559px) {
   #regalo[open] { grid-template-columns: minmax(0, 1fr); }

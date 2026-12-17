@@ -405,16 +405,20 @@
     base();
     monta(c.fin ? Math.max(150, (H - 260 - alto) / 2) : Math.max(200, (H - alto) / 2 - 20));
     x.fillStyle = '#fff'; x.textBaseline = 'alphabetic'; x.textAlign = 'center';
-    x.font = '54px Puntos, sans-serif'; x.fillText('Chismosa', W / 2, H - 150);
-    letra(38, 700); x.fillText('IG Wrapped ' + ANIO, W / 2, H - 92); x.textAlign = 'left';
+    x.font = '54px Puntos, sans-serif'; x.fillText('Chismosa', W / 2, H - 190);
+    letra(38, 700); x.fillText('IG Wrapped ' + ANIO, W / 2, H - 132);
+    letra(34, 500); x.globalAlpha = 0.85; x.fillText('Haz el tuyo en ' + PORTADA.replace(/^https?:\/\//, '').replace(/\/$/, ''), W / 2, H - 80); x.globalAlpha = 1; x.textAlign = 'left';
   }
-  const redibuja = () => dibuja(V.cartas[V.i], !$('conNombres').checked);
-  $('compartir').addEventListener('click', async () => {
+  let HOJA = null;
+  const redibuja = () => dibuja(HOJA || V.cartas[V.i], !$('conNombres').checked);
+  async function abreHoja(c) {
+    HOJA = c;
     $('conNombres').checked = false; // siempre empieza tapado
     await document.fonts.ready;
     $('hoja').showModal();
     redibuja();
-  });
+  }
+  $('compartir').addEventListener('click', () => abreHoja(null));
   $('conNombres').addEventListener('change', redibuja);
   $('cerrarHoja').addEventListener('click', () => $('hoja').close());
   $('guardar').addEventListener('click', () => $('lienzo').toBlob(async (b) => {
@@ -454,8 +458,42 @@
     const b = el('button', 'boton suave', 'Borrarla');
     b.type = 'button';
     b.addEventListener('click', () => { try { localStorage.removeItem(CLAVE); } catch { /* sin almacenamiento */ } estadoApuesta(); $('abrirApuesta').focus(); });
-    e.replaceChildren('Apuesta guardada en este móvil. Ábrelo aquí mismo cuando tengas el ZIP. ', b);
+    const s = el('button', 'boton', 'Subirla a mi story'); s.type = 'button';
+    s.addEventListener('click', () => abreHoja(cartaApuesta(leeApuesta())));
+    e.replaceChildren('Apuesta guardada en este móvil. Ábrelo aquí mismo cuando tengas el ZIP. ', el('span', 'botones', s, b));
   }
+  // La apuesta como imagen de story: te comprometes en público y tus amigos ven dónde hacerlo
+  const cartaApuesta = (a) => ({
+    q: '¿Con quién he hablado más en ' + ANIO + '?', a: a.persona ? [N(a.persona)] : 'Ni idea',
+    t: 'Es mi apuesta. Lo descubro en cuanto me llegue el ZIP. ¿Y tú con quién hablas más?',
+    resumen: [RANGOS[a.rango] && ['Mensajes', RANGOS[a.rango][0]], a.emoji && ['Emoji', a.emoji], TIPOS[a.tipo] && ['Por DM', TIPOS[a.tipo][0]]].filter(Boolean),
+    color: COL[1]
+  });
+
+  /* ---- Recordatorio: se crea en tu móvil, no se manda nada ---- */
+  const dentro = (dias) => { const d = new Date(); d.setDate(d.getDate() + dias); d.setHours(19, 0, 0, 0); return d; };
+  const hora = (d) => d.getFullYear() + String(d.getMonth() + 1).padStart(2, '0') + String(d.getDate()).padStart(2, '0') + 'T' + String(d.getHours()).padStart(2, '0') + String(d.getMinutes()).padStart(2, '0') + '00';
+  const RECUERDA = () => ({ tit: 'Abrir mi IG Wrapped ' + ANIO, txt: 'Busca el correo de Instagram con tu archivo, descarga el ZIP y ábrelo en ' + location.origin + '/', ini: dentro(2) });
+  $('recordar').addEventListener('click', () => {
+    const r = RECUERDA(), fin = new Date(r.ini.getTime() + 15 * 60000), esc = (s) => s.replace(/[\\,;]/g, (c) => '\\' + c);
+    const ics = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Chismosa//ES', 'BEGIN:VEVENT', 'UID:' + crypto.randomUUID() + '@chismosa',
+      'DTSTAMP:' + new Date().toISOString().replace(/[-:]/g, '').slice(0, 15) + 'Z', 'DTSTART:' + hora(r.ini), 'DTEND:' + hora(fin),
+      'SUMMARY:' + esc(r.tit), 'DESCRIPTION:' + esc(r.txt), 'URL:' + location.origin + '/',
+      'BEGIN:VALARM', 'ACTION:DISPLAY', 'DESCRIPTION:' + esc(r.tit), 'TRIGGER:PT0M', 'END:VALARM', 'END:VEVENT', 'END:VCALENDAR'].join('\r\n');
+    const u = URL.createObjectURL(new Blob([ics], { type: 'text/calendar' })), a = el('a');
+    a.href = u; a.download = 'ig-wrapped.ics'; a.click();
+    setTimeout(() => URL.revokeObjectURL(u), 5000);
+    $('recordado').hidden = false;
+  });
+  const google = () => {
+    const r = RECUERDA(), u = new URL('https://calendar.google.com/calendar/render');
+    u.searchParams.set('action', 'TEMPLATE'); u.searchParams.set('text', r.tit); u.searchParams.set('details', r.txt);
+    u.searchParams.set('dates', hora(r.ini) + '/' + hora(new Date(r.ini.getTime() + 15 * 60000)));
+    $('recordarGoogle').href = u.href;
+  };
+  $('recordarGoogle').addEventListener('click', google);
+  google();
+
   const PREG = [
     { q: '¿Con quién crees que has hablado más?', k: 'persona' },
     { q: '¿Cuántos mensajes llevas este año?', k: 'rango', op: RANGOS.map((r, i) => [r[0], i]) },
