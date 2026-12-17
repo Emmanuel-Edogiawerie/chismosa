@@ -1,0 +1,6 @@
+pruebas/prueba.zip
+__pycache__/
+*.log
+# Nunca subir exportaciones reales
+*.zip
+!pruebas/ZIP_FALSO_instagram.zip
