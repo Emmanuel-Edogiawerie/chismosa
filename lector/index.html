@@ -6,47 +6,47 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#ffffff">
-<title>Chismosa: tu año en DMs</title>
+<meta name="robots" content="noindex">
+<title>Abre tu año en DMs | Chismosa</title>
 <meta name="description" content="Con quién has hablado más, quién es tu mayor fan y qué amistad se ha enfriado. Se calcula en tu móvil, sin subir nada.">
 <link rel="icon" href="icono.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/gorda.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/bricolage.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="fonts/osa-puntos.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="polilla.svg" as="image">
 <link rel="stylesheet" href="estilo.css">
 <script src="js/zip.js" defer></script>
 <script src="js/analiza.js" defer></script>
 <script src="js/demo.js" defer></script>
+<script src="js/compara.js" defer></script>
+<script src="js/regalo.js" defer></script>
 <script src="js/app.js" defer></script>
 </head>
 <body>
 <main id="inicio">
-  <header class="marca">Chismosa</header>
+  <header class="marca"><a data-portada>Chismosa</a></header>
 
-  <section class="portada">
+  <div class="cajas">
+    <div class="guardado" id="reto" hidden>
+      <div><p id="retoTexto"></p><label class="nota" id="retoNota" for="retoQuien"></label></div>
+      <div class="botones">
+        <select id="retoQuien"></select>
+        <button class="boton" type="button" id="verReto">Ver la comparación</button>
+        <button class="boton suave" type="button" id="borrarReto">Quitar</button>
+      </div>
+    </div>
     <div class="guardado" id="guardado" hidden>
       <p>Tu <span id="anioGuardado"></span> está guardado aquí.</p>
       <div class="botones">
         <button class="boton" type="button" id="verGuardado">Volver a verlo</button>
+        <button class="boton suave" type="button" id="compararGuardado">Compararme</button>
+        <button class="boton suave" type="button" id="regaloGuardado">Hacer un regalo</button>
         <button class="boton suave" type="button" id="borrarGuardado">Borrarlo</button>
       </div>
     </div>
-    <div class="charla">
-      <div class="perfil"><span class="avatar aro"><img src="polilla.svg" alt="" width="24" height="24"></span><span><strong>chismosa</strong><span>Activa ahora</span></span></div>
-      <p class="globo mio">¿Con quién he hablado más este año?</p>
-      <p class="globo mio">¿Y quién es mi mayor fan?</p>
-      <p class="recibo">Visto</p>
-      <div class="suya"><span class="avatar"><img src="polilla.svg" alt="" width="24" height="24"></span><h1 class="globo yo"><b>Siéntate, que te cuento.</b></h1></div>
-      <p class="intro">Tu año en DMs, sacado de tus propios datos. Se calcula en tu móvil y no se sube a ningún sitio.</p>
-      <div class="botones">
-        <a class="boton fuerte" href="#hacer">Hacer el mío</a>
-        <button class="boton suave" type="button" id="verDemo">Ver un ejemplo</button>
-      </div>
-    </div>
-    <div class="muestra" id="muestra" aria-hidden="true"></div>
-  </section>
+  </div>
 
   <section class="pasos" id="hacer">
-    <h2>Hazlo con tus datos</h2>
+    <h1>Tu año en DMs</h1>
+    <button class="boton suave" type="button" id="verDemo">Ver un ejemplo</button>
     <ol>
       <li>
         <h3>Pide tu archivo a Instagram</h3>
@@ -76,15 +76,7 @@
   <section class="seguro" id="privacidad">
     <h2>No te fíes. Pon el modo avión.</h2>
     <p class="grande">Con esta página abierta, quita internet y abre tu ZIP. Funciona igual, porque tus mensajes no van a ninguna parte.</p>
-    <dl>
-      <div><dt>Sin servidor</dt><dd>La web son unos archivos quietos. No hay base de datos que robar porque no hay ninguna.</dd></div>
-      <div><dt>Sin contraseña</dt><dd>No se conecta a tu cuenta ni te pide entrar.</dd></div>
-      <div><dt>Sin salida</dt><dd>La página tiene prohibido enviar datos. La regla la hace cumplir tu navegador.</dd></div>
-      <div><dt>Sin rastreo</dt><dd>No hay cookies, estadísticas ni código de otras empresas.</dd></div>
-      <div><dt>Sin tus fotos</dt><dd>Solo se leen los textos de los chats, los likes y a quién sigues. Las fotos del ZIP no se abren.</dd></div>
-      <div><dt>Sin guardar tus mensajes</dt><dd>En tu móvil solo queda el resultado, para que puedas volver a verlo. Lo borras con un botón.</dd></div>
-    </dl>
-    <p>Cuando termines, borra el ZIP de tus descargas: dentro están tus conversaciones. Y no se lo pases a nadie. Si el móvil o el ordenador no es tuyo, borra también el resultado.</p>
+    <p>Esta página no tiene anuncios ni código de otras empresas, y tu navegador le prohíbe enviar datos por su cuenta. Solo sale algo si tú mandas un enlace, compartes una imagen o pides un regalo. Cuando termines, borra el ZIP de tus descargas: dentro están tus conversaciones. Si el móvil o el ordenador no es tuyo, borra también el resultado.</p>
   </section>
 
   <footer><span>Hecho por Emms, fundador de <a href="https://osa.limited/?utm_source=chismosa" target="_blank" rel="noopener noreferrer">OSA</a>.</span> <a href="https://www.tiktok.com/@emmscode" target="_blank" rel="noopener noreferrer">TikTok @emmscode</a> <a href="https://www.instagram.com/emmscodes" target="_blank" rel="noopener noreferrer">Instagram @emmscodes</a> <span>No es una web de Instagram ni de Meta.</span></footer>
@@ -127,6 +119,38 @@
       <button class="boton suave" type="button" id="salirApuesta">Salir</button>
     </div>
   </form>
+</dialog>
+
+<dialog id="comparar" class="cuadro" aria-labelledby="tituloComparar">
+  <h2 id="tituloComparar">Compárate con alguien</h2>
+  <p>Le mandas un enlace. Cuando haga su año, verá quién habla más, quién contesta antes y quién le importa más a quién.</p>
+  <label class="campo">Tu nombre<input type="text" id="miNombre" maxlength="30" autocomplete="off"></label>
+  <label class="campo">¿A quién se lo mandas?<select id="conQuien"></select></label>
+  <p class="nota" id="lleva"></p>
+  <div class="botones">
+    <button class="boton" type="button" id="mandar">Mandar enlace</button>
+    <button class="boton suave" type="button" id="copiar">Copiar</button>
+    <button class="boton suave" type="button" data-cerrar>Volver</button>
+  </div>
+  <p class="aviso" id="avisoEnlace" role="status" hidden></p>
+</dialog>
+
+<dialog id="regalo" aria-labelledby="tituloRegalo">
+  <canvas id="lienzoRegalo" width="1400" height="1980" role="img" aria-label="Vista previa del regalo"></canvas>
+  <div class="hojaTexto">
+    <h2 id="tituloRegalo">Un regalo con vuestro año</h2>
+    <fieldset id="tipoRegalo" aria-label="Producto"></fieldset>
+    <label class="campo">¿Para quién es?<select id="paraQuien"></select></label>
+    <fieldset id="fraseRegalo" aria-label="Frase"></fieldset>
+    <fieldset id="colorRegalo" aria-label="Color"></fieldset>
+    <div class="dos"><label class="campo">Su nombre<input type="text" id="paraNombre" maxlength="20" autocomplete="off"></label><label class="campo">Tu nombre<input type="text" id="deNombre" maxlength="20" autocomplete="off"></label></div>
+    <p class="aviso" id="pronto" hidden>Todavía no está a la venta.</p>
+    <div class="botones">
+      <a class="boton" id="pedirRegalo" target="_blank" rel="noopener noreferrer" hidden>Pedirlo</a>
+      <button class="boton suave" type="button" data-cerrar>Volver</button>
+    </div>
+    <p class="nota">Al pedirlo, la tienda recibe la frase, los nombres y el color. Nada más de tu archivo.</p>
+  </div>
 </dialog>
 </body>
 </html>

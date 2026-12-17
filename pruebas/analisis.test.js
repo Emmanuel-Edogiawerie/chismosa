@@ -1,7 +1,7 @@
 // node analisis.test.js
 // Crea un ZIP con el formato de Instagram y lo pasa por el código real de la web.
 const zlib = require('zlib'), path = require('path'), assert = require('assert'), fs = require('fs');
-for (const f of ['zip', 'analiza', 'demo']) require(path.join(__dirname, '../web/js', f + '.js'));
+for (const f of ['zip', 'analiza', 'demo']) require(path.join(__dirname, '../lector/js', f + '.js'));
 const moji = (s) => Buffer.from(s, 'utf8').toString('latin1');
 function zip(ent) {
   const L = [], C = [];

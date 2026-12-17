@@ -263,6 +263,8 @@
     };
     // Fuera de aquí solo salen nombres y números: ningún mensaje.
     const ficha = (p) => p && { nombre: p.nombre, slugs: p.slugs, total: p.total, meses: p.meses, historias: p.historias, reels: p.reels, reac: p.reac, abre: p.abre, carino: p.carino, nDias: p.dias.size, latEl: p.latEl, racha: p.racha };
+    R.yo = yo;
+    R.gente = personas.filter((p) => p.total >= 20).slice(0, 60).map((p) => ({ nombre: p.nombre, slugs: p.slugs, total: p.total, racha: p.racha.n }));
     R.top = R.top.map(ficha);
     for (const k of ['fan', 'revelacion', 'enfriada', 'racha']) R[k] = ficha(R[k]) || null;
     R.duos = R.duos.map((d) => ({ p: ficha(d.p), tipo: d.tipo, pct: d.pct }));

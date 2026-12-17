@@ -3,7 +3,7 @@ import sys, os
 from playwright.sync_api import sync_playwright
 OUT = sys.argv[1]
 ZIP = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'prueba.zip')
-URL = 'http://localhost:4321/'
+URL = 'http://localhost:4322/'
 with sync_playwright() as p:
     b = p.chromium.launch(channel='msedge')
     for nombre, vp in (('pc', (1440, 900)), ('movil', (390, 844))):

@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#ffffff">
+<title>Chismosa: tu año en DMs</title>
+<meta name="description" content="Con quién has hablado más, quién es tu mayor fan y qué amistad se ha enfriado. Se calcula en tu móvil, sin subir nada.">
+<link rel="icon" href="icono.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/gorda.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/bricolage.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="estilo.css">
+<script src="js/portada.js" defer></script>
+<script src="js/anuncios.js" defer></script>
+</head>
+<body>
+<main id="inicio">
+  <header class="marca">Chismosa</header>
+
+  <section class="portada">
+    <div class="charla">
+      <div class="perfil"><span class="avatar aro"><img src="polilla.svg" alt="" width="24" height="24"></span><span><strong>chismosa</strong><span>Activa ahora</span></span></div>
+      <p class="globo mio">¿Con quién he hablado más este año?</p>
+      <p class="globo mio">¿Y quién es mi mayor fan?</p>
+      <p class="recibo">Visto</p>
+      <div class="suya"><span class="avatar"><img src="polilla.svg" alt="" width="24" height="24"></span><h1 class="globo yo">Siéntate, que te cuento.</h1></div>
+      <p class="intro">Tu año en DMs, sacado de tus propios datos. Se calcula en tu móvil y no se sube a ningún sitio.</p>
+      <div class="botones">
+        <a class="boton fuerte" data-lector="">Hacer el mío</a>
+        <a class="boton suave" data-lector="#ejemplo">Ver un ejemplo</a>
+      </div>
+    </div>
+    <div class="muestra" aria-hidden="true">
+      <div class="carta">
+        <p class="globo mio">¿Quién es mi mayor fan por DM?</p>
+        <p class="recibo">Visto</p>
+        <div class="suya"><span class="avatar"><img src="polilla.svg" alt="" width="24" height="24"></span><p class="globo yo">Iker Sanz</p></div>
+        <p class="globo dice">Este año ha respondido a 72 stories tuyas, te ha mandado 120 reels y te ha escrito primero 115 veces.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="pasos">
+    <h2>Tres pasos y un rato de espera</h2>
+    <ol>
+      <li><h3>Pides tu archivo</h3><p>Instagram te da una copia de tus datos si se la pides. Te abrimos la página oficial con el año ya elegido y tú tocas dos botones.</p></li>
+      <li><h3>Apuestas</h3><p>Mientras llega, di con quién crees que has hablado más. Luego verás cuánto te conoces.</p></li>
+      <li><h3>Abres el ZIP</h3><p>Tu móvil lo lee y te cuenta el año en tarjetas listas para tus stories.</p></li>
+    </ol>
+  </section>
+
+  <aside class="anuncio" aria-label="Anuncio" hidden></aside>
+
+  <section class="cuenta">
+    <h2>Pregúntale</h2>
+    <div class="nube">
+      <p class="globo mio">¿Con quién he hablado más?</p>
+      <p class="globo mio">¿Y a quién he stalkeado yo?</p>
+      <p class="globo mio">¿Cuál ha sido el mejor grupo?</p>
+      <p class="globo mio">¿Quién ha sido la revelación?</p>
+      <p class="globo mio">¿Qué amistad se ha enfriado?</p>
+      <p class="globo mio">¿Cuál es mi racha más larga?</p>
+      <p class="globo mio">¿Qué palabra repito sin parar?</p>
+      <p class="globo mio">¿Con quién haría buena pareja?</p>
+      <p class="globo mio">¿A quién debería conocer mejor?</p>
+      <p class="globo mio">¿Qué personalidad tengo por DM?</p>
+    </div>
+  </section>
+
+  <section class="dudas">
+    <h2>Dudas</h2>
+    <details><summary>¿Puedo saber quién me ha stalkeado a mí?</summary><p>No. Ese dato no viene en el archivo que te da Instagram. Lo que sí viene es a quién has mirado tú.</p></details>
+    <details><summary>¿Se entera alguien de que lo he hecho?</summary><p>No. Pides una copia de tus propios datos, y esta web no avisa a nadie.</p></details>
+    <details><summary>¿Cuánto tarda el archivo?</summary><p>Depende de Instagram. Te manda un correo cuando está listo y desde ese momento tienes cuatro días para descargarlo.</p></details>
+    <details><summary>Me han dado varios ZIP</summary><p>Elígelos todos a la vez. Tus chats están repartidos entre ellos.</p></details>
+    <details><summary>Me dice que el archivo está en HTML</summary><p>Pídelo otra vez con el botón de la página del ZIP: abre Instagram con el formato bueno, JSON, ya elegido.</p></details>
+    <details><summary>¿Tengo que pedirlo cada vez que quiera verlo?</summary><p>No. El resultado se queda guardado en el navegador donde lo abriste. Si pasas mucho tiempo sin entrar, algunos móviles lo borran.</p></details>
+    <details><summary>¿Puedo compararme con alguien?</summary><p>Sí, y es gratis. Al final de tu año le mandas un enlace. Cuando esa persona haga el suyo, verá quién habla más, quién contesta antes y quién le importa más a quién.</p></details>
+  </section>
+
+  <aside class="anuncio" aria-label="Anuncio" hidden></aside>
+
+  <section class="seguro" id="privacidad">
+    <h2>No te fíes. Pon el modo avión.</h2>
+    <p class="grande">Entra en la página del ZIP, quita internet y ábrelo. Funciona igual, porque tus mensajes no van a ninguna parte.</p>
+    <dl>
+      <div><dt>Sin servidor</dt><dd>La web son unos archivos quietos. No hay base de datos que robar porque no hay ninguna.</dd></div>
+      <div><dt>Sin contraseña</dt><dd>No se conecta a tu cuenta ni te pide entrar.</dd></div>
+      <div><dt>Sin salida</dt><dd>La página del ZIP tiene prohibido enviar datos por su cuenta. La regla la hace cumplir tu navegador.</dd></div>
+      <div><dt>Sin anuncios al lado</dt><dd>Donde abres el ZIP no hay publicidad ni código de otras empresas. Por eso está en una dirección aparte.</dd></div>
+      <div><dt>Sin tus fotos</dt><dd>Solo se leen los textos de los chats, los likes y a quién sigues. Las fotos del ZIP no se abren.</dd></div>
+      <div><dt>Sin guardar tus mensajes</dt><dd>En tu móvil solo queda el resultado, para que puedas volver a verlo. Lo borras con un botón.</dd></div>
+    </dl>
+    <a class="boton suave" data-lector="">Hacer el mío</a>
+  </section>
+
+  <footer><span>Hecho por Emms, fundador de <a href="https://osa.limited/?utm_source=chismosa" target="_blank" rel="noopener noreferrer">OSA</a>.</span> <a href="https://www.tiktok.com/@emmscode" target="_blank" rel="noopener noreferrer">TikTok @emmscode</a> <a href="https://www.instagram.com/emmscodes" target="_blank" rel="noopener noreferrer">Instagram @emmscodes</a> <a href="privacidad.html">Privacidad</a> <span>No es una web de Instagram ni de Meta.</span></footer>
+</main>
+</body>
+</html>

@@ -1,13 +1,34 @@
 # Chismosa
 Tu año en DMs. Web estática: lee el ZIP de Instagram dentro del navegador y no envía nada.
 
-- `web/`: lo que se publica, tal cual. Sin dependencias ni compilación.
-- `pruebas/`: no se publica. `node servidor.js` abre http://localhost:4321; `node analisis.test.js prueba.zip` y `python navegador.test.py <carpeta>` pasan las pruebas.
+- `portada/`: la página que se enseña y donde pueden ir los anuncios. Va en el dominio principal.
+- `lector/`: donde se abre el ZIP. Va en `ver.` + el dominio. Sin anuncios ni código de terceros, nunca.
+- `pruebas/`: no se publica. `node servidor.js` abre la portada en http://localhost:4321 y el lector en http://localhost:4322.
+
+Van en direcciones distintas a propósito: si compartieran dirección, el código de los anuncios podría leer el resultado guardado.
+
+`estilo.css`, `icono.svg`, `polilla.svg` y `fonts/` se cambian en `lector/`; al arrancar, `servidor.js` los copia a `portada/`.
+
+## Pruebas
+Con el servidor en marcha: `node analisis.test.js prueba.zip`, `python navegador.test.py <carpeta>` y `python comparar.test.py <carpeta>`.
 
 ## Al publicar
-- El hosting tiene que aplicar `web/_headers` (Netlify y Cloudflare Pages lo hacen solos).
-- Verificación en dos pasos en el hosting, el dominio y GitHub: son la única puerta de ataque que queda.
-- No añadir analítica, fuentes externas ni scripts de terceros: la política de seguridad los bloquea a propósito.
+- Dos sitios en el hosting, uno por carpeta: dominio principal para `portada/`, `ver.dominio` para `lector/`. Los enlaces entre ellos se ajustan solos.
+- El hosting tiene que aplicar el `_headers` de cada carpeta (Netlify y Cloudflare Pages lo hacen solos).
+- Verificación en dos pasos en el hosting, el dominio y GitHub.
+
+## Activar los anuncios
+1. Pedir el alta en AdSense con el dominio ya publicado y esperar la aprobación.
+2. Rellenar `CLIENTE` y `HUECO` en `portada/js/anuncios.js`.
+3. Crear `portada/ads.txt` con la línea que da AdSense.
+4. En AdSense, activar el mensaje de consentimiento para Europa antes de enseñar anuncios.
+
+## Activar los regalos
+1. Crear el producto en Shopify y copiar el número de su variante en `TIENDA`, dentro de `lector/js/regalo.js`.
+2. Hacer un pedido de prueba y comprobar que llegan la frase, los nombres y el color. El enlace al carrito no está probado todavía.
+3. La funda necesita además elegir modelo de móvil; el hueco de la cámara del dibujo es orientativo.
+Mientras `TIENDA` esté vacío, el regalo solo se ve en este ordenador.
 
 ## Falta comprobar
 - Un ZIP real de Instagram. El formato de mensajes sale de exportaciones conocidas; el de likes, del esquema oficial de Meta.
+- Un iPhone de verdad.

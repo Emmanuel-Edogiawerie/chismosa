@@ -124,47 +124,50 @@
       ap: apuesta(ap && TIPOS[ap.tipo], ap && TIPOS[ap.tipo] ? TIPOS[ap.tipo][0].toLowerCase() : '', ap && ap.tipo === R.perso.tipo)
     });
     pon({
-      q: 'Resúmeme el año', a: jugadas ? 'Te conoces un ' + num((aciertos / jugadas) * 100) + ' %' : 'Mi ' + R.anio + ' en DMs',
+      q: 'Resúmeme el año', a: jugadas ? 'Te conoces un ' + num((aciertos / jugadas) * 100) + ' %' : 'Mi ' + R.anio,
       resumen: [
         ['Mensajes', num(R.total)], R.top[0] && ['Más hablado', [N(R.top[0].nombre)]], R.fan && ['Mayor fan', [N(R.fan.nombre)]],
         R.revelacion && ['Revelación', [N(R.revelacion.nombre)]], R.racha && ['Racha', plural(R.racha.racha.n, 'día', 'días')],
         R.palabras[0] && ['Palabra', R.palabras[0][0]], R.emojis[0] && ['Emoji', R.emojis[0][0]], ['Por\u00a0DM', tit]
       ].filter(Boolean)
     });
-    C.forEach((c, i) => { c.color = COL[i % COL.length]; });
     return C;
   }
 
-  // La respuesta va en la letra de puntos de OSA. Si no cabe legible, en la letra normal.
+  // La respuesta se ajusta al ancho: cuanto más corta, más grande.
   const regla = document.createElement('canvas').getContext('2d');
+  const gorda = (x, px) => { x.font = `800 ${px}px Gorda, Bricolage, sans-serif`; if ('fontStretch' in x) x.fontStretch = 'normal'; };
   const esEmoji = (s) => !/[\p{L}\p{N}]/u.test(s);
-  const enGrande = (s) => s.replace(/•/g, '.');
   // Ancho de la línea más larga, para que el globo se ciña al texto.
-  function masAncha(s, max) {
-    regla.font = '100px Puntos';
-    const mide = (x) => regla.measureText(x).width / 100;
+  // Se mide al tamaño real: la letra cambia de proporción según lo grande que sea.
+  function masAncha(s, max, px) {
+    gorda(regla, px);
+    const mide = (x) => regla.measureText(x).width;
     let l = '', m = 0;
     for (const w of s.split(/\s+/)) { const j = l ? l + ' ' + w : w; if (l && mide(j) > max) l = w; else l = j; m = Math.max(m, mide(l)); }
     return m;
   }
   function talla(s, ancho) {
     const l = letras(s).length;
-    if (esEmoji(s)) return { px: ancho * 0.3, puntos: true };
-    regla.font = '100px Puntos';
-    const w = Math.max(...s.split(/\s+/).map((p) => regla.measureText(p).width)) / 100;
-    const px = Math.min(ancho * (l <= 7 ? 0.24 : l <= 16 ? 0.155 : 0.112), (ancho * 0.98) / w);
-    return px >= ancho * 0.085 && l <= 40 ? { px, puntos: true } : { px: ancho * (l <= 40 ? 0.13 : 0.1), puntos: false };
+    if (esEmoji(s)) return ancho * 0.36;
+    let px = ancho * (l <= 7 ? 0.34 : l <= 16 ? 0.23 : l <= 40 ? 0.155 : 0.115);
+    for (let k = 0; k < 4; k++) {
+      gorda(regla, px);
+      const w = Math.max(...s.split(/\s+/).map((p) => regla.measureText(p).width));
+      if (w <= ancho * 0.97) break;
+      px *= (ancho * 0.96) / w;
+    }
+    return px;
   }
   const frase = (c, oculto) => { const s = dice(c.t || '', oculto); return c.may ? s.charAt(0).toUpperCase() + s.slice(1) : s; };
 
   const foto = () => { const i = el('img'); i.src = 'polilla.svg'; i.alt = ''; return el('span', 'avatar', i); };
   function pinta(c, oculto, ancho) {
-    const a = enGrande(dice(c.a, oculto)), hueco = ancho - 86, t = talla(a, hueco), e = el('div', 'carta');
-    // El degradado dejaría los emojis en silueta: solo se aplica a las letras.
-    const g = el('p', 'globo yo' + (t.puntos ? '' : ' letra'), esEmoji(a) ? a : el('b', '', a));
-    g.style.fontSize = t.px + 'px';
-    if (t.puntos) g.style.maxWidth = Math.ceil(masAncha(a, hueco / t.px) * t.px) + 46 + 'px';
-    e.append(el('p', 'globo mio', c.q), el('p', 'recibo', 'Visto'), el('div', 'suya', foto(), g));
+    const a = dice(c.a, oculto), hueco = ancho - 86, px = talla(a, hueco), e = el('div', 'carta');
+    const g = el('p', 'globo yo', a);
+    g.style.fontSize = px + 'px';
+    if (!esEmoji(a)) g.style.maxWidth = Math.ceil(masAncha(a, hueco, px)) + 48 + 'px';
+    e.append(el('p', 'globo mio', dice(c.q, oculto)), el('p', 'recibo', 'Visto'), el('div', 'suya', foto(), g));
     if (c.ap) e.append(el('p', 'globo dice luego', dice(c.ap, oculto)));
     if (c.filas) {
       const max = Math.max(...c.filas.map((f) => f[1]), 1);
@@ -177,7 +180,7 @@
       const max = Math.max(...c.meses, 1);
       e.append(el('div', 'pegatina meses luego', ...c.meses.map((v, i) => { const b = el('i'); b.style.height = (v / max) * 80 + '%'; return el('div', '', b, MES[i]); })));
     }
-    if (c.resumen) e.append(el('div', 'pegatina filas luego', ...c.resumen.map(([k, v]) => el('div', 'fila', el('div', '', el('span', '', k), el('span', '', dice(v, oculto)))))));
+    if (c.resumen) e.append(el('div', 'pegatina filas luego', ...c.resumen.map(([k, v]) => el('div', 'fila', el('div', '', el('span', '', dice(k, oculto)), el('span', '', dice(v, oculto)))))));
     if (c.t) e.append(el('p', 'globo dice luego', frase(c, oculto)));
     return e;
   }
@@ -190,12 +193,12 @@
     [...$('barras').children].forEach((b, i) => b.classList.toggle('ya', i <= V.i));
     $('atras').disabled = V.i === 0;
     $('sigue').textContent = V.i === V.cartas.length - 1 ? 'Terminar' : 'Siguiente';
-    if (c.otra) {
-      const b = el('button', 'otra luego', 'No, otra persona');
-      b.type = 'button';
-      b.addEventListener('click', (ev) => { ev.stopPropagation(); V.cartas[V.i] = Object.assign(c.otra(), { color: c.color }); muestra(true); });
-      e.append(b);
-    }
+    const acc = [...(c.otra ? [['No, otra persona', () => { V.cartas[V.i] = Object.assign(c.otra(), { color: c.color }); muestra(true); }]] : []), ...(c.acciones || [])];
+    if (acc.length) e.append(el('div', 'acciones luego', ...acc.map(([txt, f]) => {
+      const b = el('button', 'otra', txt); b.type = 'button';
+      b.addEventListener('click', (ev) => { ev.stopPropagation(); f(); });
+      return b;
+    })));
     clearTimeout(V.tic);
     esc.replaceChildren(e);
     esc.scrollTop = 0;
@@ -206,7 +209,9 @@
     V.tic = setTimeout(() => { g.replaceChildren(...txt); e.classList.remove('escribiendo'); e.classList.add('entra'); }, 750);
   }
   function abre(lista, etiqueta) {
-    V.cartas = lista; V.i = 0; V.oculto = false; V.foco = document.activeElement;
+    lista.forEach((c, i) => { c.color = COL[i % COL.length]; });
+    if ($('visor').hidden) V.foco = document.activeElement;
+    V.cartas = lista; V.i = 0; V.oculto = false;
     $('ocultar').setAttribute('aria-pressed', 'false');
     $('ocultar').textContent = 'Ocultar nombres';
     $('etiqueta').textContent = etiqueta;
@@ -238,7 +243,7 @@
     muestra(false);
   });
   addEventListener('keydown', (e) => {
-    if ($('visor').hidden || $('hoja').open) return;
+    if ($('visor').hidden || document.querySelector('dialog[open]')) return;
     if (e.key === 'ArrowRight') mueve(1);
     else if (e.key === 'ArrowLeft') mueve(-1);
     else if (e.key === 'Escape') cierra();
@@ -272,23 +277,23 @@
       x.fillStyle = '#000'; escribe(lin, M + SANGRIA + 40, y + 28, 58, 2);
       return y + h + 26;
     };
-    const a = enGrande(dice(c.a, oculto)), filas = c.filas || c.resumen;
+    const a = dice(c.a, oculto), filas = c.filas || c.resumen;
     const monta = (y) => {
       // Tu pregunta
       letra(50, 600);
-      const q = parte(c.q, ANC - 150), qw = masLarga(q) + 88, qh = q.length * 60 + 56;
+      const q = parte(dice(c.q, oculto), ANC - 150), qw = masLarga(q) + 88, qh = q.length * 60 + 56;
       caja(W - M - qw, y, qw, qh, [56, 56, 12, 56], '#fff');
       x.fillStyle = '#000'; escribe(q, W - M - qw + 44, y + 28, 60, 2);
       y += qh + 34;
       letra(36, 600); x.fillStyle = '#fff'; x.textAlign = 'right'; x.fillText('Visto', W - M - 8, y); x.textAlign = 'left';
       y += 44;
       // Su respuesta
-      const t = talla(a, ANC - SANGRIA - 130), alto = t.px * 1.14;
-      if (t.puntos) x.font = t.px + 'px Puntos, Bricolage, sans-serif'; else letra(t.px, 800, 'condensed');
+      const px = talla(a, ANC - SANGRIA - 130), alto = px * 1.02;
+      gorda(x, px);
       const lin = parte(a, ANC - SANGRIA - 124), aw = masLarga(lin) + 120, ah = lin.length * alto + 100;
       caja(M + SANGRIA, y, aw, ah, [88, 88, 88, 18], '#000');
-      x.fillStyle = grad(M + SANGRIA + 60, 0, M + SANGRIA + aw - 60, 0, ['#ffd15c', '#ff7a5c', '#ff62b8', '#bb8aff']);
-      escribe(lin, M + SANGRIA + 60, y + 50, alto, t.px * (t.puntos ? 0.1 : 0.04));
+      x.fillStyle = '#fff';
+      escribe(lin, M + SANGRIA + 60, y + 50, alto, px * 0.04);
       avatar(M + 42, y + ah - 42, 42);
       y += ah + 28;
       // Pegatinas
@@ -409,21 +414,21 @@
   /* ---- Resultado guardado: nombres y números, nunca mensajes ---- */
   const CAJA = 'chismosa.resultado';
   function guardado() {
-    try { const j = JSON.parse(localStorage.getItem(CAJA)); return j && j.v === 1 && j.R && Number.isInteger(j.R.anio) ? j.R : null; } catch { return null; }
+    try { const j = JSON.parse(localStorage.getItem(CAJA)); return j && j.v === 2 && j.R && Number.isInteger(j.R.anio) && Array.isArray(j.R.gente) ? j.R : null; } catch { return null; }
   }
   function estadoGuardado() {
     const R = guardado();
     $('guardado').hidden = !R;
     if (R) $('anioGuardado').textContent = R.anio;
+    estadoReto();
   }
-  function guarda(R) { try { localStorage.setItem(CAJA, JSON.stringify({ v: 1, R })); } catch { /* sin almacenamiento: se ve igual, pero no se guarda */ } estadoGuardado(); }
+  function guarda(R) { try { localStorage.setItem(CAJA, JSON.stringify({ v: 2, R })); } catch { /* sin almacenamiento: se ve igual, pero no se guarda */ } estadoGuardado(); }
   const olvida = () => { try { localStorage.removeItem(CAJA); } catch { /* sin almacenamiento */ } estadoGuardado(); };
   $('verGuardado').addEventListener('click', () => {
     const R = guardado();
-    try { abre(cartas(R, leeApuesta()), 'Tu ' + R.anio); } catch { olvida(); }
+    try { ensena(R, 'Tu ' + R.anio); } catch { olvida(); }
   });
   $('borrarGuardado').addEventListener('click', () => { olvida(); $('verDemo').focus(); });
-  estadoGuardado();
 
   /* ---- Archivo ---- */
   const aviso = (t) => { $('aviso').hidden = !t; $('aviso').textContent = t || ''; };
@@ -433,7 +438,7 @@
     if (R.total < 20) return aviso('Hay muy pocos mensajes de ' + ANIO + ' en este archivo. Pídelo otra vez con el botón del paso 1, que ya elige las fechas.');
     guarda(R);
     aviso(ex.rotos ? 'Archivos del ZIP que no se han podido leer: ' + num(ex.rotos) + '. El resumen no los cuenta.' : '');
-    abre(cartas(R, leeApuesta()), 'Tu ' + ANIO);
+    ensena(R, 'Tu ' + ANIO);
   }
   async function procesa(files) {
     files = [...files];
@@ -468,10 +473,150 @@
   $('suelta').addEventListener('dragleave', () => $('suelta').classList.remove('encima'));
   $('suelta').addEventListener('drop', (e) => { $('suelta').classList.remove('encima'); procesa(e.dataTransfer.files); });
 
+  /* ---- Tu año, con lo que puedes hacer después ---- */
+  function ensena(R, etiqueta, ejemplo) {
+    const C = cartas(R, ejemplo ? null : leeApuesta()), fin = C[C.length - 1];
+    fin.acciones = [[ejemplo ? 'Ver comparación' : 'Compararme', () => (ejemplo ? comparaEjemplo() : pideComparar(R))]];
+    if (EVRegalo.visible() && R.gente.length) {
+      fin.acciones.push(['Hacer un regalo', () => pideRegalo(R)]);
+      const r = R.racha && C.find((c) => c.q.startsWith('¿Cuál es mi racha'));
+      if (r) r.acciones = [['Regalárselo', () => pideRegalo(R, R.gente.findIndex((p) => p.nombre === R.racha.nombre))]];
+    }
+    abre(C, etiqueta);
+  }
+
+  /* ---- Comparar ---- */
+  const RETO = 'chismosa.reto', H = { N, num, plural, rato, tipo: (t) => TIPOS[t][0] };
+  const corto = (n) => EVCompara.nombre(n).split(' ')[0] || '';
+  const eligeGente = (sel, R, i, vacio) => {
+    const ops = R.gente.map((p, k) => { const o = el('option', '', p.nombre); o.value = String(k); return o; });
+    if (vacio) { const o = el('option', '', vacio); o.value = '-1'; ops.push(o); }
+    sel.replaceChildren(...ops);
+    sel.value = String(i);
+  };
+  let RC = null;
+  function pideComparar(R, i = 0) {
+    RC = R;
+    eligeGente($('conQuien'), R, R.gente.length ? i : -1, 'No sale en esta lista');
+    if (!$('miNombre').value) $('miNombre').value = corto(R.yo);
+    $('avisoEnlace').hidden = true;
+    estadoEnlace();
+    $('comparar').showModal();
+  }
+  function estadoEnlace() {
+    const p = EVCompara.paquete(RC, $('miNombre').value, Number($('conQuien').value));
+    $('mandar').disabled = $('copiar').disabled = !p;
+    if (!p) { $('lleva').textContent = 'Escribe tu nombre para crear el enlace.'; return null; }
+    const x = ['tus ' + num(p.total) + ' mensajes', p.puesto && 'que es tu nº ' + num(p.puesto), 'lo que tardas en contestar', 'las preguntas que dejas sin contestar', p.reels && 'cuántos reels mandas', p.racha && 'tu racha', 'cuánto trasnochas', p.palabra && 'tu palabra («' + p.palabra + '»)', p.emoji && 'tu emoji (' + p.emoji + ')', 'tu personalidad'].filter(Boolean);
+    const u = x.pop();
+    $('lleva').textContent = 'El enlace lleva tu nombre' + (p.para ? ', el suyo' : '') + ', ' + x.join(', ') + ' y ' + u + '. Ningún mensaje. Quien tenga el enlace puede verlo.';
+    return location.origin + location.pathname + '#c=' + EVCompara.codifica(p);
+  }
+  $('miNombre').addEventListener('input', estadoEnlace);
+  $('conQuien').addEventListener('change', estadoEnlace);
+  const avisa = (t) => { $('avisoEnlace').textContent = t; $('avisoEnlace').hidden = false; };
+  async function copia(u) {
+    try { await navigator.clipboard.writeText(u); avisa('Enlace copiado. Pégalo en vuestro chat.'); } catch { avisa('No se ha podido copiar. Cópialo a mano: ' + u); }
+  }
+  $('copiar').addEventListener('click', () => { const u = estadoEnlace(); if (u) copia(u); });
+  $('mandar').addEventListener('click', async () => {
+    const u = estadoEnlace();
+    if (!u) return;
+    if (!navigator.share) return copia(u);
+    try { await navigator.share({ text: 'He hecho mi año en DMs. Haz el tuyo y nos comparamos:', url: u }); } catch (e) { if (e.name !== 'AbortError') copia(u); }
+  });
+  for (const b of document.querySelectorAll('dialog [data-cerrar]')) b.addEventListener('click', () => b.closest('dialog').close());
+
+  // Lo que llega se guarda aquí, porque el ZIP de quien lo recibe puede tardar.
+  const reto = () => { try { return EVCompara.lee(localStorage.getItem(RETO) || ''); } catch { return null; } };
+  function recibe() {
+    const m = /^#c=(.+)$/.exec(location.hash);
+    if (!m) return;
+    history.replaceState(null, '', location.pathname);
+    if (!EVCompara.lee(m[1])) return aviso('Ese enlace de comparación está incompleto. Pide que te lo manden otra vez.');
+    try { localStorage.setItem(RETO, m[1]); } catch { /* sin almacenamiento */ }
+    estadoReto();
+    scrollTo(0, 0);
+  }
+  const busca = (R, n) => { const x = EV.slug(n); return x.length < 2 ? -1 : R.gente.findIndex((p) => p.slugs.some((s) => s && (s.startsWith(x) || (s.length > 3 && x.startsWith(s))))); };
+  function estadoReto() {
+    const o = reto(), R = guardado();
+    $('reto').hidden = !o;
+    if (!o) return;
+    const otroAnio = R && R.anio !== o.anio;
+    $('retoTexto').textContent = o.yo + ' quiere compararse contigo.';
+    $('retoNota').textContent = !R ? 'Haz tu año con los pasos de abajo y la comparación saldrá aquí.' : otroAnio ? 'Su resultado es de ' + o.anio + ' y el tuyo de ' + R.anio + '. Tienen que ser del mismo año.' : '¿Quién es en tus chats?';
+    $('retoQuien').hidden = $('verReto').hidden = !R || otroAnio;
+    if (R && !otroAnio) eligeGente($('retoQuien'), R, busca(R, o.yo), 'No sale en esta lista');
+  }
+  $('verReto').addEventListener('click', () => {
+    const o = reto(), R = guardado(), i = Number($('retoQuien').value);
+    if (!o || !R) return;
+    const C = EVCompara.cartas(o, R, i, H);
+    C[C.length - 1].acciones = [['Mandarle el mío', () => pideComparar(R, i)]];
+    abre(C, 'Con ' + o.yo);
+  });
+  $('borrarReto').addEventListener('click', () => { try { localStorage.removeItem(RETO); } catch { /* sin almacenamiento */ } estadoReto(); });
+  $('compararGuardado').addEventListener('click', () => { const R = guardado(); if (R) pideComparar(R); });
+
+  /* ---- Regalo ---- */
+  const RG = { R: null, lista: [], tipo: 'poster', frase: 0, color: 0 };
+  function fichas(caja, lista, actual, elige) {
+    $(caja).replaceChildren(...lista.map(([t, v, c]) => {
+      const i = el('input'), s = el('span', c ? 'tinta' : '', c ? '' : t);
+      i.type = 'radio'; i.name = caja; i.checked = v === actual;
+      i.addEventListener('change', () => { elige(v); pintaRegalo(); });
+      if (c) { s.style.background = fondo(c); i.setAttribute('aria-label', t); }
+      return el('label', 'opcion', i, s);
+    }));
+  }
+  function opcionesRegalo() {
+    const i = Number($('paraQuien').value);
+    RG.lista = EVRegalo.frases(RG.R.gente[i], i, RG.R.anio);
+    RG.frase = 0;
+    $('paraNombre').value = corto(RG.R.gente[i].nombre);
+    fichas('fraseRegalo', RG.lista.map((f, k) => [f.corta, k]), 0, (v) => { RG.frase = v; });
+    pintaRegalo();
+  }
+  function pintaRegalo() {
+    const o = Object.assign({ tipo: RG.tipo, color: COL[RG.color], nColor: RG.color + 1, para: EVCompara.nombre($('paraNombre').value), de: EVCompara.nombre($('deNombre').value) }, RG.lista[RG.frase]);
+    EVRegalo.dibuja($('lienzoRegalo'), o);
+    const ya = EVRegalo.enVenta(RG.tipo);
+    $('pedirRegalo').hidden = !ya; $('pronto').hidden = ya;
+    if (ya) $('pedirRegalo').href = EVRegalo.pedido(RG.tipo, o); else $('pedirRegalo').removeAttribute('href');
+  }
+  async function pideRegalo(R, i = 0) {
+    RG.R = R;
+    eligeGente($('paraQuien'), R, Math.max(0, i));
+    $('deNombre').value = corto(R.yo);
+    fichas('tipoRegalo', [['Póster', 'poster'], ['Funda', 'funda']], RG.tipo, (v) => { RG.tipo = v; });
+    fichas('colorRegalo', COL.map((c, k) => ['Color ' + (k + 1), k, c]), RG.color, (v) => { RG.color = v; });
+    await document.fonts.ready;
+    opcionesRegalo();
+    $('regalo').showModal();
+  }
+  $('paraQuien').addEventListener('change', opcionesRegalo);
+  for (const k of ['paraNombre', 'deNombre']) $(k).addEventListener('input', pintaRegalo);
+  $('regaloGuardado').hidden = !EVRegalo.visible();
+  $('regaloGuardado').addEventListener('click', () => { const R = guardado(); if (R && R.gente.length) pideRegalo(R); });
+
   /* ---- Ejemplo ---- */
-  const D = EVDemo(ANIO, Math.min(Date.now(), new Date(ANIO + 1, 0, 1).getTime()));
-  const demo = () => cartas(EV.analiza(D.ex, D.yo, ANIO, Date.now()), null);
-  $('verDemo').addEventListener('click', () => abre(demo(), 'Ejemplo'));
-  const fan = demo().find((c) => c.q.includes('fan'));
-  if (fan) document.fonts.load('40px Puntos').then(() => { $('muestra').style.background = fondo(fan.color); $('muestra').append(pinta(fan, false, 312)); }, () => {});
+  let RD = null;
+  function demo() {
+    if (!RD) {
+      const D = EVDemo(ANIO, Math.min(Date.now(), new Date(ANIO + 1, 0, 1).getTime()));
+      RD = EV.analiza(D.ex, D.yo, ANIO, Date.now());
+      RD.yo = 'Sara';
+    }
+    return RD;
+  }
+  const comparaEjemplo = () => abre(EVCompara.cartas({ anio: ANIO, yo: 'Lucía', para: 'Sara', puesto: 3, juntos: 6425, total: 24310, lat: 41, sin: 14, racha: 61, reels: 97, noche: 8, palabra: 'plan', emoji: '💀', tipo: 'reels' }, demo(), 0, H), 'Ejemplo');
+  const verEjemplo = () => document.fonts.load('800 40px Gorda').then(() => ensena(demo(), 'Ejemplo', true));
+  $('verDemo').addEventListener('click', verEjemplo);
+
+  estadoGuardado();
+  recibe();
+  addEventListener('hashchange', recibe);
+  if (location.hash === '#ejemplo') { history.replaceState(null, '', location.pathname); verEjemplo(); }
+  for (const a of document.querySelectorAll('[data-portada]')) a.href = location.hostname === 'localhost' ? 'http://localhost:4321/' : 'https://' + location.hostname.replace(/^ver\./, '') + '/';
 })();
