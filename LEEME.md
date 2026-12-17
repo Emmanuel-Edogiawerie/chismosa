@@ -12,6 +12,10 @@ Van en direcciones distintas a propósito: si compartieran dirección, el códig
 ## Pruebas
 Con el servidor en marcha: `node analisis.test.js prueba.zip`, `python navegador.test.py <carpeta>` y `python comparar.test.py <carpeta>`.
 
+## Publicado
+- Portada: https://chismosa.pages.dev · Lector: https://ver-chismosa.pages.dev (Cloudflare Pages, cuenta de Emms).
+- Para volver a publicar, desde una copia limpia del repo: `npx wrangler pages deploy portada --project-name chismosa --branch main` y `npx wrangler pages deploy lector --project-name ver-chismosa --branch main`. No conectados a GitHub: un push no publica solo.
+
 ## Al publicar
 - Dos proyectos en Cloudflare Pages desde este repo, sin comando de compilación: `chismosa` con la carpeta `portada` y `ver-chismosa` con la carpeta `lector`. Salen en chismosa.pages.dev y ver-chismosa.pages.dev, y los enlaces entre ellos se ajustan solos. Con dominio propio sería `dominio` y `ver.dominio`.
 - No activar Web Analytics de Cloudflare: metería código de fuera.
