@@ -93,7 +93,7 @@ button { cursor: pointer; touch-action: manipulation; }
 .charla > .recibo { color: #5e5e66; padding-top: 0; }
 .charla .suya { margin-top: 0.9rem; }
 .charla .suya .avatar { background: var(--gris); }
-.charla h1 { font-size: clamp(3.4rem, 16vw, 7.2rem); line-height: 0.92; padding: 1.2rem 1.5rem 1.5rem; border-radius: 2.2rem; border-bottom-left-radius: 0.5rem; }
+.charla .suya .yo { font-size: clamp(3.4rem, 16vw, 7.2rem); line-height: 0.92; padding: 1.2rem 1.5rem 1.5rem; border-radius: 2.2rem; border-bottom-left-radius: 0.5rem; }
 .intro { font-size: 1.25rem; max-width: 34ch; margin: 1.8rem 0 1.5rem; }
 .botones { display: flex; flex-wrap: wrap; gap: 0.7rem; }
 .boton { display: inline-block; border: 0; background: var(--tinta); color: var(--nube); font-weight: 700; padding: 0.95rem 1.5rem; border-radius: 99rem; text-decoration: none; transition: transform 0.12s; }
