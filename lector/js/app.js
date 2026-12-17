@@ -613,6 +613,7 @@
   const comparaEjemplo = () => abre(EVCompara.cartas({ anio: ANIO, yo: 'Lucía', para: 'Sara', puesto: 3, juntos: 6425, total: 24310, lat: 41, sin: 14, racha: 61, reels: 97, noche: 8, palabra: 'plan', emoji: '💀', tipo: 'reels' }, demo(), 0, H), 'Ejemplo');
   const verEjemplo = () => document.fonts.load('800 40px Gorda').then(() => ensena(demo(), 'Ejemplo', true));
   $('verDemo').addEventListener('click', verEjemplo);
+  $('verDemoArriba').addEventListener('click', verEjemplo);
 
   estadoGuardado();
   recibe();
