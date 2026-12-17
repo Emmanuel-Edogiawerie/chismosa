@@ -129,7 +129,9 @@
         ['Mensajes', num(R.total)], R.top[0] && ['Más hablado', [N(R.top[0].nombre)]], R.fan && ['Mayor fan', [N(R.fan.nombre)]],
         R.revelacion && ['Revelación', [N(R.revelacion.nombre)]], R.racha && ['Racha', plural(R.racha.racha.n, 'día', 'días')],
         R.palabras[0] && ['Palabra', R.palabras[0][0]], R.emojis[0] && ['Emoji', R.emojis[0][0]], ['Por\u00a0DM', tit]
-      ].filter(Boolean)
+      ].filter(Boolean),
+      // El póster final, como el resumen de Spotify
+      fin: { anio: R.anio, top: R.top.map((p) => [N(p.nombre)]), palabras: R.palabras.map((p) => p[0]), total: R.total, racha: R.racha ? plural(R.racha.racha.n, 'día', 'días') : null, emoji: R.emojis[0] ? R.emojis[0][0] : null, tipo: tit }
     });
     return C;
   }
@@ -161,9 +163,40 @@
   }
   const frase = (c, oculto) => { const s = dice(c.t || '', oculto); return c.may ? s.charAt(0).toUpperCase() + s.slice(1) : s; };
 
+  function poster(f, oculto) {
+    let k = 0;
+    const lista = (tit, xs) => el('div', '', el('h3', '', tit), el('ol', '', ...xs.slice(0, 5).map((x) => { const li = el('li', '', dice(x, oculto)); li.style.setProperty('--d', k++); return li; })));
+    const dato = (tit, v, n) => { const b = el('b', '', v); if (n) b.dataset.cuenta = n; const d = el('div', '', el('span', '', tit), b); d.style.setProperty('--d', k++); return d; };
+    return el('div', 'pegatina wrap luego',
+      el('p', 'wrap-tit', 'IG Wrapped ' + f.anio),
+      el('div', 'wrap-cols', f.top.length && lista('Más hablado', f.top), f.palabras.length && lista('Palabras', f.palabras)),
+      el('div', 'wrap-datos', dato('Mensajes', num(f.total), f.total), f.racha && dato('Racha', f.racha), f.emoji && dato('Emoji', f.emoji), dato('Por DM', f.tipo)));
+  }
+  // Los números suben desde cero, como un marcador
+  const cuenta = (nodo, fin, ms = 1100) => {
+    const t0 = performance.now();
+    const paso = (t) => { const p = Math.min(1, (t - t0) / ms); nodo.textContent = num(fin * (1 - Math.pow(1 - p, 3))); if (p < 1 && nodo.isConnected) requestAnimationFrame(paso); };
+    requestAnimationFrame(paso);
+  };
+  // Confeti al llegar al resumen
+  function confeti() {
+    const m = document.querySelector('#visor .marco'), L = el('canvas', 'confeti'), x = L.getContext('2d'), r = devicePixelRatio || 1;
+    const W = m.clientWidth, H = m.clientHeight;
+    L.width = W * r; L.height = H * r; x.scale(r, r); m.append(L);
+    const col = ['#ffffff', '#ffd23f', '#ff3040', '#7b35f0', '#ffb03a', '#3ad1ff'];
+    const ps = Array.from({ length: 140 }, () => ({ x: W / 2 + (Math.random() - 0.5) * W * 0.3, y: H * 0.42, vx: (Math.random() - 0.5) * 13, vy: -Math.random() * 15 - 5, g: Math.random() * 6.3, vg: (Math.random() - 0.5) * 0.4, w: 6 + Math.random() * 7, h: 9 + Math.random() * 9, c: col[(Math.random() * col.length) | 0] }));
+    const t0 = performance.now();
+    const paso = (t) => {
+      const s = (t - t0) / 1000; x.clearRect(0, 0, W, H);
+      for (const p of ps) { p.vy += 0.42; p.vx *= 0.985; p.x += p.vx; p.y += p.vy; p.g += p.vg; x.save(); x.translate(p.x, p.y); x.rotate(p.g); x.globalAlpha = Math.max(0, 1 - Math.max(0, s - 1.8)); x.fillStyle = p.c; x.fillRect(-p.w / 2, -p.h / 2, p.w, Math.abs(Math.cos(p.g * 2)) * p.h + 2); x.restore(); }
+      if (s < 2.8 && L.isConnected) requestAnimationFrame(paso); else L.remove();
+    };
+    requestAnimationFrame(paso);
+  }
+
   const foto = () => { const i = el('img'); i.src = 'polilla.svg'; i.alt = ''; return el('span', 'avatar', i); };
   function pinta(c, oculto, ancho) {
-    const a = dice(c.a, oculto), hueco = ancho - 86, px = talla(a, hueco), e = el('div', 'carta');
+    const a = dice(c.a, oculto), hueco = ancho - 86, px = talla(a, c.fin ? hueco * 0.55 : hueco), e = el('div', c.fin ? 'carta es-fin' : 'carta');
     const g = el('p', 'globo yo', a);
     g.style.fontSize = px + 'px';
     if (!esEmoji(a)) g.style.maxWidth = Math.ceil(masAncha(a, hueco, px)) + 48 + 'px';
@@ -180,7 +213,8 @@
       const max = Math.max(...c.meses, 1);
       e.append(el('div', 'pegatina meses luego', ...c.meses.map((v, i) => { const b = el('i'); b.style.height = (v / max) * 80 + '%'; return el('div', '', b, MES[i]); })));
     }
-    if (c.resumen) e.append(el('div', 'pegatina filas luego', ...c.resumen.map(([k, v]) => el('div', 'fila', el('div', '', el('span', '', dice(k, oculto)), el('span', '', dice(v, oculto)))))));
+    if (c.fin) e.append(poster(c.fin, oculto));
+    else if (c.resumen) e.append(el('div', 'pegatina filas luego', ...c.resumen.map(([k, v]) => el('div', 'fila', el('div', '', el('span', '', dice(k, oculto)), el('span', '', dice(v, oculto)))))));
     if (c.t) e.append(el('p', 'globo dice luego', frase(c, oculto)));
     return e;
   }
@@ -189,8 +223,11 @@
   const V = { cartas: [], i: 0, oculto: false, tic: 0, foco: null };
   function muestra(animar) {
     const c = V.cartas[V.i], esc = $('escena'), e = pinta(c, V.oculto, esc.clientWidth);
-    document.querySelector('.marco').style.background = fondo(c.color);
-    [...$('barras').children].forEach((b, i) => b.classList.toggle('ya', i <= V.i));
+    const mc = document.querySelector('#visor .marco');
+    c.color.forEach((k, i) => mc.style.setProperty('--c' + (i + 1), k));
+    mc.style.setProperty('--x', ((V.i * 37) % 60) - 30 + '%'); mc.style.setProperty('--y', ((V.i * 53) % 40) - 20 + '%'); mc.style.setProperty('--r', ((V.i % 3) - 1) * 9 - 6 + 'deg');
+    [...$('barras').children].forEach((b, i) => { b.classList.toggle('ya', i < V.i); b.classList.toggle('ahora', i === V.i); });
+    for (const x of mc.querySelectorAll('.confeti')) x.remove();
     $('atras').disabled = V.i === 0;
     $('sigue').textContent = V.i === V.cartas.length - 1 ? 'Terminar' : 'Siguiente';
     const acc = [...(c.otra ? [['No, otra persona', () => { V.cartas[V.i] = Object.assign(c.otra(), { color: c.color }); muestra(true); }]] : []), ...(c.acciones || [])];
@@ -204,9 +241,17 @@
     esc.scrollTop = 0;
     if (!animar || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     const g = e.querySelector('.yo'), txt = [...g.childNodes];
+    [...e.querySelectorAll('.luego')].forEach((x, k) => x.style.setProperty('--d', k));
+    [...e.querySelectorAll('.fila i, .meses i')].forEach((x, k) => x.style.setProperty('--d', k));
     g.replaceChildren(el('span', 'puntos', el('i'), el('i'), el('i')));
     e.classList.add('escribiendo');
-    V.tic = setTimeout(() => { g.replaceChildren(...txt); e.classList.remove('escribiendo'); e.classList.add('entra'); }, 750);
+    V.tic = setTimeout(() => {
+      g.replaceChildren(...txt); e.classList.remove('escribiendo'); e.classList.add('entra');
+      const a = g.textContent;
+      if (/^\d{1,3}(\.\d{3})*$/.test(a) && +a.replace(/\./g, '') >= 20) { g.style.maxWidth = 'none'; g.style.width = Math.ceil(g.offsetWidth * 1.08) + 'px'; g.style.whiteSpace = 'nowrap'; cuenta(g, +a.replace(/\./g, '')); }
+      for (const b of e.querySelectorAll('[data-cuenta]')) setTimeout(() => cuenta(b, +b.dataset.cuenta), 500);
+      if (c.fin) confeti();
+    }, 750);
   }
   function abre(lista, etiqueta) {
     lista.forEach((c, i) => { c.color = COL[i % COL.length]; });
@@ -277,7 +322,36 @@
       x.fillStyle = '#000'; escribe(lin, M + SANGRIA + 40, y + 28, 58, 2);
       return y + h + 26;
     };
-    const a = dice(c.a, oculto), filas = c.filas || c.resumen;
+    const a = dice(c.a, oculto), filas = c.fin ? null : c.filas || c.resumen;
+    const corta = (s, max) => { if (x.measureText(s).width <= max) return s; const k = letras(s); while (k.length > 1 && x.measureText(k.join('') + '…').width > max) k.pop(); return k.join('') + '…'; };
+    const posterFin = (f, y) => {
+      const P = 56, iz = M + P, cw = (ANC - P * 2 - 44) / 2, filasN = Math.max(f.top.length, f.palabras.length, 1);
+      const datos = [['Mensajes', num(f.total)], f.racha && ['Racha', f.racha], f.emoji && ['Emoji', f.emoji], ['Por DM', f.tipo]].filter(Boolean);
+      const hCols = 60 + filasN * 72, hDatos = Math.ceil(datos.length / 2) * 160, h = P + 116 + hCols + 40 + hDatos + P - 20;
+      caja(M, y, ANC, h, 56, '#fff');
+      let yy = y + P;
+      gorda(x, 92); x.textBaseline = 'top'; x.fillStyle = grad(iz, 0, iz + 760, 0, ['#7b35f0', '#c42a9e', '#f5443b']); x.fillText('IG Wrapped ' + f.anio, iz, yy); yy += 116;
+      [['Más hablado', f.top], ['Palabras', f.palabras]].forEach(([tit, xs], j) => {
+        const gx = iz + j * (cw + 44); let fy = yy;
+        letra(32, 600); x.fillStyle = '#6b6b72'; x.textBaseline = 'top'; x.fillText(tit, gx, fy); fy += 60;
+        xs.slice(0, 5).forEach((v, i) => {
+          x.fillStyle = grad(gx, 0, gx + 52, 0, ['#7b35f0', '#c42a9e']); x.beginPath(); x.arc(gx + 24, fy + 26, 24, 0, 7); x.fill();
+          letra(28, 700); x.fillStyle = '#fff'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(String(i + 1), gx + 24, fy + 27); x.textAlign = 'left';
+          letra(42, 600); x.fillStyle = '#000'; x.fillText(corta(dice(v, oculto), cw - 70), gx + 66, fy + 28);
+          fy += 72;
+        });
+      });
+      yy += hCols + 10; caja(iz, yy, ANC - P * 2, 4, 2, '#efeff1'); yy += 30;
+      datos.forEach(([tit, v], i) => {
+        const gx = iz + (i % 2) * (cw + 44), gy = yy + Math.floor(i / 2) * 160;
+        letra(32, 600); x.fillStyle = '#6b6b72'; x.textBaseline = 'top'; x.fillText(tit, gx, gy);
+        let px = 84; gorda(x, px); while (px > 60 && x.measureText(v).width > cw) { px -= 4; gorda(x, px); }
+        x.fillStyle = '#000';
+        if (x.measureText(v).width <= cw) x.fillText(v, gx, gy + 44 + (84 - px) / 2);
+        else { gorda(x, 50); parte(v, cw).slice(0, 2).forEach((l, k) => x.fillText(corta(l, cw), gx, gy + 40 + k * 52)); }
+      });
+      return y + h + 26;
+    };
     const monta = (y) => {
       // Tu pregunta
       letra(50, 600);
@@ -312,6 +386,7 @@
         }
         y += h + 26;
       }
+      if (c.fin) y = posterFin(c.fin, y);
       if (c.meses) {
         const max = Math.max(...c.meses, 1), n = c.meses.length, gw = ANC - 92, w = (gw - (n - 1) * 14) / n;
         caja(M, y, ANC, 420, 50, '#fff');
@@ -327,7 +402,7 @@
     const base = () => { x.fillStyle = grad(W * 0.6, 0, W * 0.4, H, c.color); x.fillRect(0, 0, W, H); };
     const alto = monta(0);
     base();
-    monta(Math.max(200, (H - alto) / 2 - 20));
+    monta(c.fin ? Math.max(150, (H - 260 - alto) / 2) : Math.max(200, (H - alto) / 2 - 20));
     x.fillStyle = '#fff'; x.textBaseline = 'alphabetic'; x.textAlign = 'center';
     x.font = '54px Puntos, sans-serif'; x.fillText('Chismosa', W / 2, H - 150);
     letra(38, 700); x.fillText('IG Wrapped ' + ANIO, W / 2, H - 92); x.textAlign = 'left';
