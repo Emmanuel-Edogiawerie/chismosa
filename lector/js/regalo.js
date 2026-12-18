@@ -1,5 +1,6 @@
 /* Regalo impreso. Se dibuja aquí; a la tienda solo iría el texto del diseño, y solo si se pide.
-   TIENDA: número de variante de Shopify de cada producto. Vacío = todavía no está a la venta. */
+   TIENDA: número de variante de Shopify de cada producto. Vacío = todavía no está a la venta (solo se ve en localhost).
+   Antes de activarlo, hacer un pedido de prueba: el enlace al carrito no está probado. */
 (function (g) {
   'use strict';
   const TIENDA = { web: 'https://osa.limited', poster: '', funda: '' };

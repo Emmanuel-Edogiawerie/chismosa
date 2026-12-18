@@ -1,5 +1,9 @@
 /* Anuncios de Google. Solo en esta portada, nunca donde se abre el ZIP.
-   Para activarlos: rellena CLIENTE (ca-pub-...) y HUECO (número del bloque), y crea ads.txt (ver README.md).
+   Para activarlos:
+   1. Alta en AdSense con un dominio propio (no acepta pages.dev) y esperar la aprobación.
+   2. Rellenar CLIENTE (ca-pub-...) y HUECO (número del bloque).
+   3. Crear portada/ads.txt con la línea que da AdSense.
+   4. Activar en AdSense el aviso de consentimiento para Europa.
    Vacío = la página no carga nada de Google. */
 (function () {
   'use strict';
