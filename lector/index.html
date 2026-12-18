@@ -58,14 +58,24 @@
     <ol>
       <li>
         <h3>Pide tu archivo a Instagram</h3>
-        <p>El botón abre la página oficial con el año y el formato ya puestos. Toca <b>Exportar al dispositivo</b> y después <b>Iniciar exportación</b>.</p>
-        <a class="boton" id="pedir" target="_blank" rel="noopener noreferrer" href="https://accountscenter.instagram.com/info_and_permissions/dyi">Abrir Instagram</a>
+        <div id="enApp">
+        <p>Se pide desde la app de Instagram, donde ya tienes la sesión abierta. Sigue esta ruta:</p>
+        <div class="ruta">
+          <p><em class="n">1</em><span class="t">Tu perfil, menú <b>☰</b> y <b>Centro de cuentas</b>.</span></p>
+          <p><em class="n">2</em><span class="t"><b>Tu información y permisos</b>, <b>Exportar tu información</b> y <b>Crear exportación</b>.</span></p>
+          <p><em class="n">3</em><span class="t">Elige tu cuenta de Instagram y <b>Exportar al dispositivo</b>.</span></p>
+          <p><em class="n">4</em><span class="t">En la información, deja solo <b>Mensajes</b>. Intervalo: <b>Último año</b>. Formato: <b>JSON</b>.</span></p>
+          <p><em class="n">5</em><span class="t">Toca <b>Iniciar exportación</b>.</span></p>
+        </div>
+        <a class="boton" id="abrirApp" target="_blank" rel="noopener noreferrer" href="https://www.instagram.com/">Abrir la app de Instagram</a>
+        </div>
+        <p id="enPc" hidden>El botón abre la página oficial con el año y el formato ya puestos. Toca <b>Exportar al dispositivo</b> y después <b>Iniciar exportación</b>.</p>
+        <p class="nota" id="enWeb">¿Sin la app o desde el ordenador? <a id="pedir" target="_blank" rel="noopener noreferrer" href="https://accountscenter.instagram.com/info_and_permissions/dyi">Hazlo en la web de Instagram</a>, con el año y el formato ya puestos. Te pedirá entrar en Instagram en su propia página, accountscenter.instagram.com. Aquí no se escribe nunca la contraseña.</p>
         <div class="recuerda">
           <p>Tarda de unas horas a un par de días. Para que no se te olvide:</p>
           <div class="botones"><button class="boton suave" type="button" id="recordar">Recuérdamelo</button><a class="boton suave" id="recordarGoogle" target="_blank" rel="noopener noreferrer" href="https://calendar.google.com/calendar/render">Con Google Calendar</a></div>
           <p class="nota" id="recordado" role="status" hidden>Abre el archivo que se ha descargado y se añadirá a tu calendario.</p>
         </div>
-        <p class="nota">Comprueba que la dirección es accountscenter.instagram.com. Si te pide la contraseña, te la pide Instagram: aquí no se escribe nunca.</p>
       </li>
       <li>
         <h3>Mientras llega, apuesta</h3>

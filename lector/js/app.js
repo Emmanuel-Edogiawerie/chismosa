@@ -440,6 +440,12 @@
     start: String(new Date(ANIO, 0, 1).getTime() / 1000), end: String(new Date(ANIO + 1, 0, 1).getTime() / 1000 - 1)
   }).forEach(([k, v]) => enl.searchParams.set(k, v));
   $('pedir').href = enl.href;
+  // En el ordenador no hay app: el botón grande pasa a ser el de la web
+  if (!matchMedia('(pointer: coarse)').matches) {
+    $('enApp').hidden = true; $('enPc').hidden = false;
+    $('pedir').className = 'boton'; $('pedir').textContent = 'Abrir Instagram'; $('enPc').after($('pedir'));
+    $('enWeb').textContent = 'Comprueba que la dirección es accountscenter.instagram.com. Si te pide entrar, es la página de Instagram: aquí no se escribe nunca la contraseña.';
+  }
 
   /* ---- Apuesta: lo único que se guarda, y solo en este navegador ---- */
   const CLAVE = 'chismosa.apuesta';

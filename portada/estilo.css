@@ -300,6 +300,9 @@ fieldset { border: 0; padding: 0; min-width: 0; display: flex; flex-wrap: wrap; 
 .recuerda .botones, #estadoApuesta .botones { display: flex; flex-wrap: wrap; gap: 0.5rem; }
 .recuerda .suave { background: var(--nube); }
 #estadoApuesta .botones { margin-top: 0.6rem; }
+.ruta { margin: 0.2rem 0 1rem; display: grid; gap: 0.45rem; }
+.ruta p { margin: 0; display: grid; grid-template-columns: 1.6rem 1fr; gap: 0.5rem; align-items: baseline; }
+.ruta .n { font-style: normal; display: grid; place-items: center; width: 1.6rem; height: 1.6rem; border-radius: 50%; background: var(--gris); font-weight: 700; font-size: 0.85rem; align-self: start; }
 @media (prefers-reduced-motion: reduce) { *, *::before { animation: none !important; transition: none !important; scroll-behavior: auto !important; } }
 @media (max-width: 559px) {
   #regalo[open] { grid-template-columns: minmax(0, 1fr); }
