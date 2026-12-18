@@ -440,6 +440,12 @@
     start: String(new Date(ANIO, 0, 1).getTime() / 1000), end: String(new Date(ANIO + 1, 0, 1).getTime() / 1000 - 1)
   }).forEach(([k, v]) => enl.searchParams.set(k, v));
   $('pedir').href = enl.href;
+  // En Android, Instagram abre en su app cualquier enlace del Centro de cuentas: se va directo a exportar.
+  // En iPhone solo abre en la app una página que no es esta, así que ahí se sigue la ruta.
+  if (/Android/i.test(navigator.userAgent)) {
+    $('abrirApp').href = enl.href; $('abrirApp').textContent = 'Ir a exportar en Instagram';
+    $('introApp').textContent = 'El botón abre Instagram en la pantalla de exportar, con tu sesión. Si te sale otra cosa, sigue esta ruta:';
+  }
   // En el ordenador no hay app: el botón grande pasa a ser el de la web
   if (!matchMedia('(pointer: coarse)').matches) {
     $('enApp').hidden = true; $('enPc').hidden = false;
