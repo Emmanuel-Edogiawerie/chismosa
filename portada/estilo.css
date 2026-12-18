@@ -303,6 +303,11 @@ fieldset { border: 0; padding: 0; min-width: 0; display: flex; flex-wrap: wrap; 
 .ruta { margin: 0.2rem 0 1rem; display: grid; gap: 0.45rem; }
 .ruta p { margin: 0; display: grid; grid-template-columns: 1.6rem 1fr; gap: 0.5rem; align-items: baseline; }
 .ruta .n { font-style: normal; display: grid; place-items: center; width: 1.6rem; height: 1.6rem; border-radius: 50%; background: var(--gris); font-weight: 700; font-size: 0.85rem; align-self: start; }
+.charla .globo.gris { background: var(--gris); color: var(--tinta); border-bottom-left-radius: 0.35rem; font-size: 1.08rem; line-height: 1.35; }
+.charla .duda { margin-top: 1.6rem; }
+.garantias { list-style: none; margin: 1.1rem 0 1.6rem; padding: 0; display: grid; gap: 0.55rem; }
+.garantias li { display: grid; grid-template-columns: 1.6rem 1fr; gap: 0.6rem; align-items: start; line-height: 1.35; }
+.garantias svg { width: 1.6rem; height: 1.6rem; padding: 0.25rem; border-radius: 50%; background: #1fa855; color: #fff; }
 @media (prefers-reduced-motion: reduce) { *, *::before { animation: none !important; transition: none !important; scroll-behavior: auto !important; } }
 @media (max-width: 559px) {
   #regalo[open] { grid-template-columns: minmax(0, 1fr); }
