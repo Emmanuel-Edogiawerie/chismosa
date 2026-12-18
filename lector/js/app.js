@@ -446,6 +446,9 @@
     $('abrirApp').href = enl.href; $('abrirApp').textContent = 'Ir a exportar en Instagram';
     $('introApp').textContent = 'El botón te lleva a la pantalla de exportar dentro de Instagram. Si te sale otra cosa, toca esto por orden:';
   }
+  // Dónde está el ZIP: solo se ve la explicación de tu sistema
+  const SO = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && /Macintosh/.test(navigator.userAgent)) ? 'ios' : /Android/i.test(navigator.userAgent) ? 'android' : 'pc';
+  for (const x of document.querySelectorAll('[data-so]')) x.hidden = x.dataset.so !== SO;
   // En el ordenador no hay app: el botón grande pasa a ser el de la web
   if (!matchMedia('(pointer: coarse)').matches) {
     $('enApp').hidden = true; $('enPc').hidden = false;

@@ -81,11 +81,17 @@
       </li>
       <li>
         <h3>Abre aquí el ZIP</h3>
-        <p>Tienes cuatro días para descargarlo desde que te avisan. No lo descomprimas. Si son varios, elígelos todos a la vez.</p>
+        <p>Descárgalo desde el correo de Instagram (tienes cuatro días) y elígelo aquí tal cual, sin descomprimirlo. Si son varios, elígelos todos a la vez.</p>
         <label class="suelta" id="suelta">
           <input type="file" id="archivo" accept=".zip,application/zip" multiple>
           <span id="sueltaTexto">Elegir el ZIP</span>
         </label>
+        <details class="donde" open>
+          <summary>¿Dónde está el ZIP?</summary>
+          <p data-so="ios">Al tocar <b>Elegir el ZIP</b>, ve a <b>Explorar</b> y busca en <b>En mi iPhone</b>: está en <b>Descargas</b> o dentro de la carpeta de tu navegador (por ejemplo, <b>Chrome</b> y luego <b>Downloads</b>). No lo toques antes en la app Archivos, porque el iPhone lo descomprime. Si ya te ha pasado, el ZIP sigue al lado de la carpeta nueva.</p>
+          <p data-so="android">Al tocar <b>Elegir el ZIP</b>, abre <b>Descargas</b>. Si no sale, búscalo en la app <b>Archivos</b>, en <b>Descargas</b> o <b>Download</b>.</p>
+          <p data-so="pc">Está en tu carpeta de <b>Descargas</b>. También puedes arrastrarlo aquí.</p>
+        </details>
         <p class="aviso" id="aviso" role="status" hidden></p>
         <div class="quien" id="quien" hidden></div>
       </li>

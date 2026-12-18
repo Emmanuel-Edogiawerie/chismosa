@@ -312,6 +312,9 @@ fieldset { border: 0; padding: 0; min-width: 0; display: flex; flex-wrap: wrap; 
 .camino { margin: 0.3rem 0 0.8rem; display: flex; flex-wrap: wrap; gap: 0.45rem 0.25rem; align-items: center; counter-reset: c; }
 .camino span { counter-increment: c; display: inline-flex; align-items: center; gap: 0.4rem; background: var(--gris); border-radius: 99rem; padding: 0.4rem 0.8rem 0.42rem 0.42rem; font-weight: 600; font-size: 0.95rem; }
 .camino span::before { content: counter(c); display: grid; place-items: center; width: 1.35rem; height: 1.35rem; border-radius: 50%; background: var(--mio); color: var(--nube); font-size: 0.72rem; font-weight: 700; }
+.donde { background: var(--gris); border-radius: 1.1rem; padding: 0.75rem 1rem; margin-top: 0.8rem; }
+.donde summary { font-weight: 700; cursor: pointer; }
+.donde p { margin: 0.45rem 0 0; line-height: 1.4; }
 @media (prefers-reduced-motion: reduce) { *, *::before { animation: none !important; transition: none !important; scroll-behavior: auto !important; } }
 @media (max-width: 559px) {
   #regalo[open] { grid-template-columns: minmax(0, 1fr); }
