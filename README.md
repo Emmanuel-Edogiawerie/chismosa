@@ -29,13 +29,9 @@ Al final puedes mandarle un enlace a alguien para compararos. Los datos van dent
 
 ## Cómo lo he hecho
 
-Lo he construido con [Claude Code](https://claude.com/claude-code), el asistente de programación de Anthropic. El reparto fue este:
+El cerebro del proyecto soy yo. La idea, qué tenía que hacer y qué no, las reglas de privacidad, la arquitectura, el diseño y cada decisión son míos. Después de cada cambio lo probaba en el móvil y decidía qué se quedaba y qué no. Cosas como quitar la letra de puntos de las respuestas, que el botón abra la app de Instagram en vez del navegador o aceptar el formato HTML salieron de probarlo yo y con gente cercana.
 
-**Lo mío:** la idea, qué tenía que hacer y qué no, las reglas de privacidad, el aspecto (que pareciera un chat de Instagram y un Wrapped de Spotify), probarlo en el móvil después de cada cambio y decidir qué se quedaba y qué no. Cosas como quitar la letra de puntos de las respuestas, que el botón abra la app de Instagram en vez del navegador o aceptar el formato HTML salieron de probarlo yo y con gente cercana.
-
-**Lo de Claude:** proponer cómo hacer cada cosa y escribir el código. También las pruebas, que se pasan antes de cada publicación.
-
-Lo he trabajado como si fuera el arquitecto del proyecto: yo marcaba el qué y el porqué y daba el visto bueno, y Claude se encargaba del cómo. Las decisiones técnicas grandes (sin servidor, el lector del ZIP separado de la portada, no usar ninguna librería de fuera) las hablamos antes y ninguna entró sin mi visto bueno.
+Para escribir el código he usado [Claude Code](https://claude.com/claude-code), el asistente de programación de Anthropic. Es la parte que más tiempo lleva, y así me la ahorraba para centrarme en pensar el producto. Yo hacía de arquitecto: definía qué había que construir y cómo tenía que funcionar, y Claude lo pasaba a código, junto con las pruebas que se pasan antes de cada publicación.
 
 ## Por dentro
 
