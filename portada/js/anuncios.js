@@ -1,5 +1,5 @@
 /* Anuncios de Google. Solo en esta portada, nunca donde se abre el ZIP.
-   Para activarlos: rellena CLIENTE (ca-pub-...) y HUECO (número del bloque), y crea ads.txt (ver LEEME.md).
+   Para activarlos: rellena CLIENTE (ca-pub-...) y HUECO (número del bloque), y crea ads.txt (ver README.md).
    Vacío = la página no carga nada de Google. */
 (function () {
   'use strict';
