@@ -444,7 +444,7 @@
   // En iPhone solo abre en la app una página que no es esta, así que ahí se sigue la ruta.
   if (/Android/i.test(navigator.userAgent)) {
     $('abrirApp').href = enl.href; $('abrirApp').textContent = 'Ir a exportar en Instagram';
-    $('introApp').textContent = 'El botón abre Instagram en la pantalla de exportar, con tu sesión. Si te sale otra cosa, sigue esta ruta:';
+    $('introApp').textContent = 'El botón te lleva a la pantalla de exportar dentro de Instagram. Si te sale otra cosa, toca esto por orden:';
   }
   // En el ordenador no hay app: el botón grande pasa a ser el de la web
   if (!matchMedia('(pointer: coarse)').matches) {

@@ -288,9 +288,9 @@
     const sm = f.string_map_data && typeof f.string_map_data === 'object' ? Object.values(f.string_map_data)[0] : null;
     return handle(f.title) || (s && (usuarioDe(s.href) || handle(s.value))) || (sm && handle(sm.value)) || usuarioEn(f);
   }
-  const HTML = /(?:^|\/)messages\/[^/]+\/[^/]+\/message_\d+\.html$/;
   const RUTAS = [
     ['msg', /(?:^|\/)messages\/(?!message_requests|filtered)[^/]+\/([^/]+)\/message_\d+\.json$/],
+    ['msgHtml', /(?:^|\/)messages\/(?!message_requests|filtered)[^/]+\/([^/]+)\/message_\d+\.html$/],
     ['seguidores', /followers_and_following\/followers(?:_\d+)?\.json$/],
     ['siguiendo', /followers_and_following\/following(?:_\d+)?\.json$/],
     ['likes', /(?:likes\/liked_posts|story_interactions\/story_likes)(?:_\d+)?\.json$/],
@@ -301,21 +301,15 @@
 
   async function lee(files, avisa) {
     const Z = g.EVZip, ex = vacia(), gasto = { total: 0 }, tareas = [], trozos = new Map();
-    let html = false;
     for (const f of files) for (const it of await Z.indice(f)) {
-      if (HTML.test(it.nombre)) { html = true; continue; }
       for (const [tipo, re] of RUTAS) { const m = re.exec(it.nombre); if (m) { tareas.push({ f, it, tipo, id: m[1] }); break; } }
     }
-    if (!tareas.some((t) => t.tipo === 'msg')) {
-      throw new Z.ErrorZip(html
-        ? 'Este archivo está en formato HTML. Pídelo otra vez con el botón del paso 1, que ya elige JSON.'
-        : 'No hay mensajes en este ZIP. Si Instagram te dio varios archivos, súbelos todos a la vez.');
-    }
+    if (!tareas.some((t) => t.tipo === 'msg' || t.tipo === 'msgHtml')) throw new Z.ErrorZip('No hay mensajes en este ZIP. Si Instagram te dio varios archivos, súbelos todos a la vez.');
     for (let i = 0; i < tareas.length; i++) {
       const { f, it, tipo, id } = tareas[i];
       let j;
-      try { j = JSON.parse(await Z.texto(f, it, gasto)); } catch (e) { if (e instanceof Z.ErrorZip) throw e; ex.rotos++; continue; }
-      if (tipo === 'msg') {
+      try { const x = await Z.texto(f, it, gasto); j = tipo === 'msgHtml' ? g.EVHtml.aJson(x) : JSON.parse(x); } catch (e) { if (e instanceof Z.ErrorZip) throw e; ex.rotos++; continue; }
+      if (tipo === 'msg' || tipo === 'msgHtml') {
         if (!trozos.has(id)) trozos.set(id, []);
         trozos.get(id).push(j);
       } else for (const fila of filas(j)) {
@@ -325,6 +319,8 @@
       if (i % 12 === 0) { avisa((i + 1) / tareas.length); await new Promise((r) => setTimeout(r)); }
     }
     for (const [id, t] of trozos) ex.hilos.push(hilo(id, t));
+    // Si el HTML no se ha entendido, se dice claro y se ofrece la salida de siempre
+    if (tareas.some((t) => t.tipo === 'msgHtml') && !ex.hilos.some((h) => h.ms.length)) throw new Z.ErrorZip('No he podido leer los chats de este archivo HTML. Pídelo otra vez eligiendo el formato JSON y funcionará.');
     return ex;
   }
 

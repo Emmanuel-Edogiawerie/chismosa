@@ -4,3 +4,4 @@ __pycache__/
 # Nunca subir exportaciones reales
 *.zip
 !pruebas/ZIP_FALSO_instagram.zip
+!pruebas/ZIP_FALSO_html.zip

@@ -1,7 +1,7 @@
 // node analisis.test.js
 // Crea un ZIP con el formato de Instagram y lo pasa por el código real de la web.
 const zlib = require('zlib'), path = require('path'), assert = require('assert'), fs = require('fs');
-for (const f of ['zip', 'analiza', 'demo']) require(path.join(__dirname, '../lector/js', f + '.js'));
+for (const f of ['zip', 'html', 'analiza', 'demo']) require(path.join(__dirname, '../lector/js', f + '.js'));
 const moji = (s) => Buffer.from(s, 'utf8').toString('latin1');
 function zip(ent) {
   const L = [], C = [];
@@ -60,7 +60,7 @@ const ahora = t(12, 17, 12);
   assert.deepEqual(r.duos.map((d) => [d.p.nombre, d.tipo]), [['Mar Gil', 'pareja'], ['Rosa', 'amistad']]); // la madre nunca sale de pareja
   const falla = (b, re) => assert.rejects(() => EV.lee([new Blob([b])], () => {}), (e) => e instanceof EVZip.ErrorZip && re.test(e.message));
   await falla('hola que tal, esto no es un zip de nada', /no es un ZIP/);
-  await falla(zip([[M + 'a_1/message_1.html', 'x']]), /HTML/);
+  await falla(zip([[M + 'a_1/message_1.html', 'x']]), /HTML.*JSON/);
   await falla(zip([['otra/cosa.json', '{}']]), /No hay mensajes/);
   await falla(zip([[M + 'a_1/message_1.json', '{}', { flag: 1 }]]), /contraseña/);
   await falla(zip([[M + 'a_1/message_1.json', Buffer.alloc(300 * 1024 * 1024)]]), /demasiado grande/); // bomba ZIP
